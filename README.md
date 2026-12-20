@@ -28,6 +28,7 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Gallery.** 46 categories with counters, sort A–Z/Z–A, quick SVG/PNG
   download on every card, "show more" in pages of 60.
 - **Icon page.** Cover, downloads, spec table (file sizes, other-pack twin),
+  breadcrumbs that keep the pack you came from,
   in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, preview on four
   backgrounds and at 16–64 px, HTML/Symbol/Markdown/CSS snippets with copy
   buttons,
@@ -36,8 +37,9 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys in the
   tab list, `Esc` closes menus and the drawer, `Tab` stays inside the open
   drawer), ARIA roles and labels, visible focus rings, skip link, and
-  `prefers-reduced-motion` turns every animation off. Tiles fade in on load and
-  each page gets a short entrance animation.
+  `prefers-reduced-motion` turns every animation off. Tiles fade in on load,
+  each page gets a short entrance animation, and the mobile drawer slides in and
+  out with a short stagger on its sections.
 - **Responsive.** 320 px to 2560 px with no horizontal overflow, in both
   RTL and LTR, and at 200% zoom. On phones the category row shows 6 chips with
   an "All categories" toggle.

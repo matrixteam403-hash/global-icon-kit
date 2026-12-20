@@ -648,7 +648,8 @@
     // the pack can be empty for one category (e.g. a category with no solid icons)
     const packEmpty = catObj && state.v !== "all" && !list.length && searchTotal;
     $("#empty").classList.toggle("hidden", list.length > 0);
-    if (packEmpty) $("#empty").querySelector("b").textContent = t("empty.pack", variantLabel({ variant: state.v }), catName);
+    // always reset the title: the pack message must not stay after the filters change
+    $("#empty").querySelector("b").textContent = packEmpty ? t("empty.pack", variantLabel({ variant: state.v }), catName) : t("empty.title");
     const more = $("#more");
     more.hidden = list.length <= state.shown;
     if (!more.hidden) {
@@ -709,7 +710,7 @@
       <div class="wrap">
         <nav class="crumbs" aria-label="${t("bc.label")}">
           <a href="#/">${t("bc.home")}</a>${icon("chev")}
-          <a href="#/?cat=${encodeURIComponent(x.category)}">${esc(cat)}</a>${icon("chev")}
+          <a href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${esc(cat)}</a>${icon("chev")}
           <span aria-current="page">${esc(x.name)}</span>
           <span class="nav">
             <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.prev.id)}" title="${t("bc.prev")}" aria-label="${t("bc.prev")}: ${esc(nb.prev.name)}">${icon("chev")}</a>
@@ -800,8 +801,8 @@
 
               <div class="panel" id="panel-code" data-panel="code" role="tabpanel" aria-labelledby="tab-code" hidden>
                 <div class="codes">
-                  ${codes.map(([ic, label, val]) => `
-                    <div class="code-row">
+                  ${codes.map(([ic, label, val], ci) => `
+                    <div class="code-row" style="--i:${ci}">
                       <span>${icon(ic)}${label}</span>
                       <code title="${esc(val)}">${esc(val)}</code>
                       <button class="icon-btn copy" type="button" data-copy="${esc(val)}" aria-label="${t("code.copy")} ${label}">${icon("copy")}</button>
@@ -1001,12 +1002,25 @@
   function closeMenus() {
     $$(".dd.open").forEach(d => { d.classList.remove("open"); d.querySelector(".dd-btn").setAttribute("aria-expanded", "false"); });
   }
+  const drawerOpen = () => $("#burger").getAttribute("aria-expanded") === "true";
+  let drawerT;
   function setDrawer(open) {
-    const dr = $("#drawer");
-    if (!open && dr.contains(document.activeElement)) $("#burger").focus();
-    dr.hidden = !open;
-    $("#burger").setAttribute("aria-expanded", String(open));
-    $("#burger").innerHTML = icon(open ? "close" : "menu");
+    const dr = $("#drawer"), burger = $("#burger");
+    clearTimeout(drawerT);
+    if (!open && dr.contains(document.activeElement)) burger.focus();
+    burger.setAttribute("aria-expanded", String(open));
+    burger.innerHTML = icon(open ? "close" : "menu");
+    // #drawer has the `toggle` attribute, so the browser (and the "close"
+    // button) show and hide it. Here we only play the short exit animation:
+    // [open] stays for 160ms, then goes. Reduced motion skips the wait.
+    const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    dr.classList.toggle("closing", !open && !instant);
+    dr.toggleAttribute("open", open || !instant);
+    if (!open && !instant) drawerT = setTimeout(() => {
+      if (drawerOpen()) return;
+      dr.removeAttribute("open");
+      dr.classList.remove("closing");
+    }, 160);
   }
 
   document.addEventListener("click", e => {
@@ -1022,9 +1036,9 @@
     if (!t.closest(".dd-menu")) closeMenus();
     else if (t.closest("a")) { closeMenus(); t.closest("a").blur(); }
     if (!t.closest(".hd-search")) hideSuggest();
-    if (t.closest("#burger")) { setDrawer($("#drawer").hidden); return; }
+    if (t.closest("#burger")) { setDrawer(!drawerOpen()); return; }
     // a click outside the open drawer closes it
-    if (!$("#drawer").hidden && !t.closest("#drawer") && !t.closest("#burger")) setDrawer(false);
+    if (drawerOpen() && !t.closest("#drawer") && !t.closest("#burger")) setDrawer(false);
     if (t.closest("#drawer a")) setDrawer(false);
 
     // remember gallery position before opening an icon, so "back" returns to the same spot
@@ -1114,7 +1128,7 @@
     if (e.key === "Escape" && !e.target.matches("input,textarea,select")) { closeMenus(); setDrawer(false); }
     if (e.target.matches("input,textarea,select")) return;
     // keep Tab inside the open drawer
-    if (e.key === "Tab" && !$("#drawer").hidden) {
+    if (e.key === "Tab" && drawerOpen()) {
       const links = $$('a[href],button:not([disabled])', $("#drawer"));
       if (!links.length) return;
       const first = links[0], last = links[links.length - 1];
