@@ -29,14 +29,15 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   download on every card, "show more" in pages of 60.
 - **Icon page.** Cover, downloads, spec table (file sizes, other-pack twin),
   breadcrumbs that keep the pack you came from,
-  in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, preview on four
-  backgrounds and at 16–64 px, HTML/Symbol/Markdown/CSS snippets with copy
-  buttons,
+  in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, a one-click ZIP of
+  the icon's SVG and PNG, preview on four backgrounds and at 16–128 px,
+  HTML/Symbol/React/Vue/Markdown/CSS snippets with copy buttons,
   related icons, previous/next with ← → keys.
 - **Tile backgrounds.** Auto, dark (icons inverted to white) or light.
 - **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys in the
   tab list, `Esc` closes menus and the drawer, `Tab` stays inside the open
-  drawer), ARIA roles and labels, visible focus rings, skip link, and
+  drawer), ARIA roles and labels, visible focus rings, a skip link that comes
+  first in the Tab order and jumps past the header, and
   `prefers-reduced-motion` turns every animation off. Tiles fade in on load,
   each page gets a short entrance animation, and the mobile drawer slides in and
   out with a short stagger on its sections.

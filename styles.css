@@ -60,6 +60,8 @@ button{cursor:pointer}
 .notice{padding:40px 24px;text-align:center;color:var(--muted)}
 .skip{position:fixed;top:-60px;inset-inline-start:16px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 16px;border-radius:8px;font-weight:700}
 .skip:focus{top:12px}
+#main-content{display:block;scroll-margin-top:16px}
+#main-content:focus{outline:none}
 .ltr{direction:ltr;unicode-bidi:isolate}
 
 /* ---------- buttons ---------- */
@@ -551,6 +553,7 @@ body[data-tiles="light"] .tile img{filter:none}
   .code-row{grid-template-columns:minmax(0,1fr) auto}
   .code-row>span{grid-column:1/-1}
   .sizes{gap:10px;overflow-x:auto}
+  .sizes figure.wide{display:none}
   .ft-grid{grid-template-columns:1fr;gap:28px}
   .crumbs .nav .icon-btn{width:34px;height:34px}
   .fab{right:16px;bottom:16px;width:46px;height:46px}

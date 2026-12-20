@@ -17,6 +17,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const app = $("#app");
+  /* "arrow down" -> "ArrowDown", for React component names */
+  const pascal = s => String(s).split(/[^a-zA-Z0-9]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join("") || "Icon";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const n = v => Number(v).toLocaleString("en-US");
   const icon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -231,7 +233,7 @@
     "cv.title": name => `آیکون ${name} را در هر اندازه‌ای بگیر!`,
     "cv.text": "فرمت و اندازه را انتخاب کن — تبدیل همین‌جا در مرورگر و از فایل برداری انجام می‌شود.",
     "cv.fmt": "فرمت", "cv.size": "اندازه", "cv.btn": "دانلود",
-    "cv.png": "PNG شفاف", "cv.webp": "WebP شفاف", "cv.jpg": "JPG با پس‌زمینهٔ سفید",
+    "cv.png": "PNG شفاف", "cv.webp": "WebP شفاف", "cv.jpg": "JPG با پس‌زمینهٔ سفید", "cv.zip": "ZIP (SVG + PNG)", "zip.ok": "ZIP دانلود شد",
     "tab.group": "بخش‌ها", "tab.preview": "پیش‌نمایش", "tab.code": "کد و لینک‌ها", "tab.related": "آیکون‌های مرتبط",
     "stage.group": "پس‌زمینهٔ پیش‌نمایش", "stage.dark": "تیره", "stage.light": "روشن", "stage.checker": "شفاف", "stage.red": "قرمز", "stage.sizes": "پیش‌نمایش در اندازه‌های کوچک",
     "code.svgLink": "لینک SVG", "code.pngLink": "لینک PNG", "code.copy": "کپی", "code.copySvg": "کپی کد SVG", "code.open": "باز کردن فایل SVG",
@@ -252,7 +254,7 @@
     "cv.title": name => `Get the ${name} icon at any size!`,
     "cv.text": "Pick a format and size — the conversion runs right here in your browser, from the vector file.",
     "cv.fmt": "Format", "cv.size": "Size", "cv.btn": "Download",
-    "cv.png": "Transparent PNG", "cv.webp": "Transparent WebP", "cv.jpg": "JPG with white background",
+    "cv.png": "Transparent PNG", "cv.webp": "Transparent WebP", "cv.jpg": "JPG with white background", "cv.zip": "ZIP (SVG + PNG)", "zip.ok": "ZIP downloaded",
     "tab.group": "Sections", "tab.preview": "Preview", "tab.code": "Code & links", "tab.related": "Related icons",
     "stage.group": "Preview background", "stage.dark": "Dark", "stage.light": "Light", "stage.checker": "Transparent", "stage.red": "Red", "stage.sizes": "Preview at small sizes",
     "code.svgLink": "SVG link", "code.pngLink": "PNG link", "code.copy": "Copy", "code.copySvg": "Copy SVG code", "code.open": "Open SVG file",
@@ -701,6 +703,8 @@
       ["link", t("code.pngLink"), pngUrl],
       ["code", "HTML", `<img src="${svgUrl}" alt="${x.name}" width="96" height="96">`],
       ["code", "Symbol", `<svg width="96" height="96" aria-label="${x.name}"><use href="${svgUrl}#symbol"></use></svg>`],
+      ["code", "React", `export const ${pascal(x.name)}Icon = (props) => (\n  <img src="${svgUrl}" alt="${x.name}" width={96} height={96} {...props} />\n);`],
+      ["code", "Vue", `<template>\n  <img src="${svgUrl}" alt="${x.name}" width="96" height="96" />\n</template>`],
       ["code", "Markdown", `![${x.name}](${svgUrl})`],
       ["code", "CSS", `background-image: url("${svgUrl}");`]
     ];
@@ -775,6 +779,7 @@
                     <option value="4096">4096 px</option>
                   </select>
                   <button class="btn btn-white" id="convBtn" type="button">${icon("download")}${t("cv.btn")}</button>
+                  <button class="btn btn-ghost" id="zipBtn" type="button">${icon("zip")}${t("cv.zip")}</button>
                 </div>
               </div>
             </section>
@@ -794,7 +799,7 @@
                       `<button type="button" data-stage="${k}" class="${k === stageBg ? "on" : ""}" aria-pressed="${k === stageBg}"><i class="swatch ${k}" aria-hidden="true"></i><span>${t(key)}</span></button>`).join("")}
                   </div>
                   <div class="sizes" aria-label="${t("stage.sizes")}">
-                    ${[16, 24, 32, 48, 64].map(s => `<figure><div style="width:${s}px;height:${s}px">${imgTag(x, "")}</div><figcaption>${s}px</figcaption></figure>`).join("")}
+                    ${[16, 24, 32, 48, 64, 128].map(s => `<figure${s > 64 ? " class=\"wide\"" : ""}><div style="width:${s}px;height:${s}px">${imgTag(x, "")}</div><figcaption>${s}px</figcaption></figure>`).join("")}
                   </div>
                 </div>
               </div>
@@ -826,6 +831,7 @@
     settleImages(app);
 
     $("#convBtn").addEventListener("click", () => convert(x, $("#fmt").value, +$("#fmtSize").value));
+    $("#zipBtn").addEventListener("click", () => zipIcon(x, $("#zipBtn")));
     $("#copySvg").addEventListener("click", async e => {
       try { copyText(await (await fetch(x.svg)).text(), e.currentTarget, t("toast.svgCopied")); }
       catch { toast(t("toast.copyFail")); }
@@ -883,6 +889,60 @@
     } finally {
       if (btn) btn.disabled = false;
     }
+  }
+
+  /* ---------- one icon as a ZIP (SVG + PNG), built in the browser ---------- */
+  const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = u8 => { let c = 0xffffffff; for (const b of u8) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+
+  /* a small ZIP with stored (no compression) entries */
+  function makeZip(files) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const parts = [], central = [];
+    let offset = 0;
+    for (const [name, data] of files) {
+      const nm = enc.encode(name), crc = crc32(data), size = data.length;
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true);
+      local.setUint16(8, 0, true); local.setUint16(10, time, true); local.setUint16(12, date, true);
+      local.setUint32(14, crc, true); local.setUint32(18, size, true); local.setUint32(22, size, true);
+      local.setUint16(26, nm.length, true);
+      const head = new Uint8Array(local.buffer);
+      parts.push(head, nm, data);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true);
+      cen.setUint16(10, 0, true); cen.setUint16(12, time, true); cen.setUint16(14, date, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, size, true); cen.setUint32(24, size, true);
+      cen.setUint16(28, nm.length, true); cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nm);
+      offset += 30 + nm.length + size;
+    }
+    const cdSize = central.reduce((n, p) => n + p.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+  }
+
+  async function zipIcon(x, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      const [svg, png] = await Promise.all([fetch(x.svg).then(r => r.blob()), fetch(x.png).then(r => r.blob())]);
+      const files = [[`${x.slug}-${x.variant}.svg`, new Uint8Array(await svg.arrayBuffer())], [`${x.slug}-${x.variant}.png`, new Uint8Array(await png.arrayBuffer())]];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(makeZip(files)); a.download = `${x.slug}-${x.variant}.zip`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast(t("zip.ok"));
+    } catch { toast(t("conv.fail")); }
+    finally { if (btn) btn.disabled = false; }
   }
 
   /* ---------- clipboard + toast ---------- */
@@ -1162,6 +1222,7 @@
 
   /* ---------- router ---------- */
   function focusMain() {
+    if (firstRoute) return;
     const h = app.querySelector("h1");
     if (h) h.focus({ preventScroll: true });
   }
@@ -1206,10 +1267,11 @@
       scrollToGallery(false);
     } else {
       window.scrollTo({ top: 0 });
-      focusMain();
     }
   }
-  window.addEventListener("hashchange", () => route(false));
+  // On first load, do not move focus into the page: the skip link must come first in Tab order.
+  let firstRoute = true;
+  window.addEventListener("hashchange", () => { firstRoute = false; route(false); });
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   /* ---------- data ---------- */
