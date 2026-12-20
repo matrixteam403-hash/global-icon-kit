@@ -306,7 +306,15 @@
     syncMeta();
     if (!data.length) return;
     buildMenus();
-    if (view === "detail" || view === "404") { route(); return; }
+    if (view === "detail" || view === "404") {
+      // route() starts at the top; on a language switch keep the reader's place.
+      // It is restored after the layout settles, so the new text length cannot clamp it.
+      const y = window.scrollY;
+      route(false, true);
+      window.scrollTo({ top: y });
+      requestAnimationFrame(() => window.scrollTo({ top: y }));
+      return;
+    }
     const y = window.scrollY;
     home();
     window.scrollTo({ top: y });
@@ -1284,17 +1292,18 @@
     const h = app.querySelector("h1");
     if (h) h.focus({ preventScroll: true });
   }
-  function route(keepScroll) {
+  function route(keepScroll, keepView) {
     const h = location.hash || "#/"
     if (keepScroll) { home(); return; }
+    // a language switch redraws the same view: no jump to the top, no focus move
+    const sameView = keepView && (h.match(/^#\/icon\/([^?]+)/) ? view === "detail" : view === "home");
     closeMenus(); hideSuggest(); setDrawer(false);
 
     const m = h.match(/^#\/icon\/([^?]+)/);
     if (m) {
       const x = byId.get(decodeURIComponent(m[1]));
       if (x) detail(x); else notFound();
-      window.scrollTo({ top: 0 });
-      focusMain();
+      if (!sameView) { window.scrollTo({ top: 0 }); focusMain(); }
       return;
     }
     if (h === "#/random") { location.replace(`#/icon/${encodeURIComponent(data[Math.floor(Math.random() * data.length)].id)}`); return; }
@@ -1319,6 +1328,7 @@
     state.shown = saved && saved.shown ? Math.max(PAGE, saved.shown) : PAGE;
     if (view === "home") { syncControls(); renderGrid(); } else home();
 
+    if (sameView) return;
     if (saved && typeof saved.y === "number") {
       window.scrollTo({ top: saved.y });
     } else if (params.has("cat") || params.has("q") || params.has("v")) {

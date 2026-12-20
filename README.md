@@ -49,6 +49,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   an "All categories" toggle, and the sort select shrinks to fit the row.
 - **PWA.** Installable via `manifest.webmanifest`; `sw.js` caches the shell for
   offline use and removes old caches on activate.
+- **Bilingual without losing your place.** The FA/EN switch keeps the scroll
+  position on the home page and on an icon page, so you stay where you were.
 - **Sticky header and sidebar.** The header stays on top while you scroll. On a
   tall icon page the download column stays in view too. The page clips
   sideways overflow without breaking either one, and the Newest sort keeps a
