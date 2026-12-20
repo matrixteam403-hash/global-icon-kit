@@ -1,21 +1,41 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>
+/* Pick language and direction before first paint: ?lang=en, then the saved choice, otherwise Persian. */
+(function () {
+  var l = "fa";
+  try {
+    var p = new URLSearchParams(location.search).get("lang");
+    var s = localStorage.getItem("gik-lang");
+    if (p === "en" || p === "fa") l = p;
+    else if (s === "en" || s === "fa") l = s;
+  } catch (e) { /* storage blocked: keep the default */ }
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === "en" ? "ltr" : "rtl";
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Global Icon Kit — 1,671 open-source icons in SVG &amp; PNG</title>
-<meta name="description" content="1,671 open-source icons in two complete packs (Regular &amp; Solid), SVG and PNG, transparent, with search, filters and free downloads.">
+<title>کیت آیکون جهانی | ۱٬۶۷۱ آیکون متن‌باز SVG و PNG</title>
+<meta name="description" content="۱٬۶۷۱ آیکون متن‌باز در دو پک کامل (Regular و Solid)، به شکل SVG و PNG شفاف، همراه جستجو، فیلتر و دانلود رایگان.">
 <link rel="canonical" href="https://matrixteam.cv/global-icon-kit/">
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#101113">
+<meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Global Icon Kit — 1,671 open-source icons in SVG &amp; PNG">
-<meta property="og:description" content="1,671 open-source icons in two complete packs (Regular &amp; Solid), free and MIT-licensed.">
+<meta property="og:site_name" content="Matrix Team">
+<meta property="og:title" content="کیت آیکون جهانی | ۱٬۶۷۱ آیکون متن‌باز SVG و PNG">
+<meta property="og:description" content="۱٬۶۷۱ آیکون متن‌باز در دو پک کامل (Regular و Solid) — رایگان با لایسنس MIT.">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://matrixteam.cv/global-icon-kit/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="کیت آیکون جهانی | ۱٬۶۷۱ آیکون متن‌باز SVG و PNG">
+<meta name="twitter:description" content="۱٬۶۷۱ آیکون متن‌باز در دو پک کامل (Regular و Solid)، همراه جستجو، فیلتر و دانلود رایگان.">
+<meta name="twitter:image" content="https://matrixteam.cv/global-icon-kit/og-image.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/Vazirmatn-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/icons.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="styles.css">
 
 <meta property="og:url" content="https://matrixteam.cv/global-icon-kit/">
@@ -52,60 +72,71 @@
   <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0Zm14 0-2.5 6a3 3 0 0 0 5 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c3 0 4.5 10 8 10H21m0 0-3-3m3 3-3 3M3 17h3.5c1.4 0 2.4-1.7 3.3-3.6M21 7h-6.5c-1.3 0-2.3 1.4-3.1 3.2M21 7l-3-3m3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 13 9 5 9-5M3 17.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globe-line" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Zm0 5.5v6m0 3h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4v-13Zm16 0h-6a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20v-13Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="M3 5h10M8 3v2m3.5 0c-.5 4.5-3.5 8-7.5 10m2-6c1 3 3.5 5.5 7 6.5M13 21l4-10 4 10m-7-4h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<a class="skip" href="#app">Skip to content</a>
+<a class="skip" href="#app" data-i18n="skip">پرش به محتوا</a>
 
 <header class="hd" id="top">
   <div class="hd-in">
-    <a class="logo" href="#/" aria-label="Global Icon Kit — home">
-      <img class="logo-mark" src="icon.svg" alt="" width="38" height="38">
-      <span class="logo-txt"><b>Icon Kit</b><small>GLOBAL ICON KIT</small></span>
+    <a class="logo" href="#/" data-i18n-attr="aria-label=brand.aria">
+      <img class="logo-mark" src="icon.svg" alt="" width="40" height="40">
+      <span class="logo-txt"><b data-i18n="brand.name">کیت آیکون</b><small>MATRIX TEAM · GLOBAL ICON KIT</small></span>
     </a>
 
     <form class="hd-search" id="hsForm" role="search" autocomplete="off">
-      <label class="sr-only" for="hq">Search icons</label>
-      <input id="hq" type="search" placeholder="Search icons by name" enterkeyhint="search" spellcheck="false"
+      <label class="sr-only" for="hq" data-i18n="search.label">جستجوی آیکون</label>
+      <input id="hq" type="search" placeholder="جستجوی آیکون با نام…" enterkeyhint="search" spellcheck="false"
+             data-i18n-attr="placeholder=search.ph"
              role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
-      <button class="hs-btn" type="submit" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+      <button class="hs-btn" type="submit" data-i18n-attr="aria-label=search.label"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
       <kbd class="hs-kbd" aria-hidden="true">/</kbd>
       <div class="suggest" id="suggest" role="listbox" hidden></div>
     </form>
 
-    <nav class="hd-nav" aria-label="Main menu">
+    <nav class="hd-nav" data-i18n-attr="aria-label=nav.aria">
       <div class="dd">
-        <button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true">Categories <svg><use href="#i-caret"/></svg></button>
+        <button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true"><span data-i18n="nav.cats">دسته‌بندی‌ها</span> <svg aria-hidden="true"><use href="#i-caret"/></svg></button>
         <div class="dd-menu dd-mega" id="catMenu"></div>
       </div>
       <div class="dd">
-        <button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true">More <svg><use href="#i-caret"/></svg></button>
+        <button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true"><span data-i18n="nav.more">بیشتر</span> <svg aria-hidden="true"><use href="#i-caret"/></svg></button>
         <div class="dd-menu">
-          <a href="download/global-icon-kit-all-formats.zip" download><svg><use href="#i-zip"/></svg>Download all icons (ZIP)</a>
-          <a href="#/random" data-random><svg><use href="#i-shuffle"/></svg>A random icon</a>
-          <a href="#about"><svg><use href="#i-file"/></svg>About the project</a>
-          <a href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>Source on GitHub</a>
+          <a href="download/global-icon-kit-all-formats.zip" download><svg aria-hidden="true"><use href="#i-zip"/></svg><span data-i18n="nav.zip">دانلود همهٔ آیکون‌ها (ZIP)</span></a>
+          <a href="#/random" data-random><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span data-i18n="nav.random">یک آیکون تصادفی</span></a>
+          <a href="#about"><svg aria-hidden="true"><use href="#i-file"/></svg><span data-i18n="nav.about">دربارهٔ پروژه</span></a>
+          <a href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="nav.github">سورس در گیت‌هاب</span></a>
         </div>
       </div>
     </nav>
 
     <div class="hd-end">
-      <a class="gh-pill" href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener" aria-label="Project source on GitHub">
-        <svg><use href="#i-github"/></svg><span><b id="ghCount">1,671</b> Icons</span>
+      <a class="gh-pill" href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener" data-i18n-attr="aria-label=gh.aria">
+        <svg aria-hidden="true"><use href="#i-github"/></svg><span><b id="ghCount">۱٬۶۷۱</b> <span data-i18n="gh.icons">آیکون</span></span>
       </a>
-      <a class="btn btn-sm" href="download/global-icon-kit-all-formats.zip" download><svg><use href="#i-download"/></svg><span>Download all</span></a>
-      <button class="hd-burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="drawer"><svg><use href="#i-menu"/></svg></button>
+      <a class="btn btn-sm hd-dl" href="download/global-icon-kit-all-formats.zip" download><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="nav.dl">دانلود همه</span></a>
+      <div class="lang" role="group" data-i18n-attr="aria-label=lang.group">
+        <svg class="lang-ic" aria-hidden="true"><use href="#i-globe-line"/></svg>
+        <button type="button" class="lang-btn" data-lang="fa" aria-pressed="true">FA</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="hd-burger" id="burger" type="button" data-i18n-attr="aria-label=menu.open" aria-expanded="false" aria-controls="drawer"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
     </div>
   </div>
 
   <div class="drawer" id="drawer" hidden>
     <div class="drawer-in">
-      <p class="drawer-t">Categories</p>
+      <p class="drawer-t" data-i18n="nav.cats">دسته‌بندی‌ها</p>
       <div class="drawer-cats" id="drawerCats"></div>
-      <p class="drawer-t">Links</p>
+      <p class="drawer-t" data-i18n="drawer.links">پیوندها</p>
       <div class="drawer-links">
-        <a href="download/global-icon-kit-all-formats.zip" download><svg><use href="#i-zip"/></svg>Download all (ZIP)</a>
-        <a href="#/random" data-random><svg><use href="#i-shuffle"/></svg>Random icon</a>
-        <a href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener"><svg><use href="#i-github"/></svg>GitHub</a>
+        <a href="download/global-icon-kit-all-formats.zip" download><svg aria-hidden="true"><use href="#i-zip"/></svg><span data-i18n="nav.zip">دانلود همهٔ آیکون‌ها (ZIP)</span></a>
+        <a href="#/random" data-random><svg aria-hidden="true"><use href="#i-shuffle"/></svg><span data-i18n="nav.random">یک آیکون تصادفی</span></a>
+        <a href="#logos"><svg aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="drawer.gallery">گالری آیکون‌ها</span></a>
+        <a href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="nav.github">سورس در گیت‌هاب</span></a>
       </div>
     </div>
   </div>
@@ -113,43 +144,43 @@
 
 <main id="app" tabindex="-1">
   <!-- home, icon and 404 views are rendered by app.js -->
-  <div class="wrap boot" aria-hidden="true"><div class="sk sk-banner"></div><div class="sk-grid">
+  <div class="wrap boot" aria-hidden="true"><div class="sk sk-banner"></div><div class="sk sk-hero-lines"></div><div class="sk-grid">
     <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
   </div></div>
-  <noscript><p class="notice">Enable JavaScript to browse the icons.</p></noscript>
+  <noscript><p class="notice">برای دیدن آیکون‌ها جاوااسکریپت را فعال کنید. · Enable JavaScript to browse the icons.</p></noscript>
 </main>
 
 <footer class="ft" id="about">
   <div class="wrap ft-grid">
     <div class="ft-brand">
       <a class="logo" href="#/" aria-label="Global Icon Kit">
-        <img class="logo-mark" src="icon.svg" alt="" width="38" height="38">
-        <span class="logo-txt"><b>Icon Kit</b><small>GLOBAL ICON KIT</small></span>
+        <img class="logo-mark" src="icon.svg" alt="" width="40" height="40">
+        <span class="logo-txt"><b data-i18n="brand.name">کیت آیکون</b><small>MATRIX TEAM · GLOBAL ICON KIT</small></span>
       </a>
-      <p>A free, open-source collection of icons in two complete packs — Regular and Solid — as scalable SVG with transparent PNG exports; for designers, developers and makers.</p>
-      <div class="ft-badges"><span>SVG</span><span>PNG 512px</span><span>MIT</span><span>PWA</span></div>
+      <p data-i18n="ft.desc">مجموعهٔ رایگان و متن‌باز آیکون‌ها در دو پک کامل — Regular و Solid — به شکل SVG مقیاس‌پذیر و خروجی PNG شفاف؛ برای طراحان، برنامه‌نویسان و سازندگان.</p>
+      <div class="ft-badges"><span>SVG</span><span>PNG 512px</span><span>MIT</span><span>FA · EN</span><span>PWA</span></div>
     </div>
     <div>
-      <h3 class="ft-h">Popular categories</h3>
+      <h3 class="ft-h" data-i18n="ft.cats">دسته‌بندی‌های محبوب</h3>
       <ul class="ft-list" id="ftCats"></ul>
     </div>
     <div>
-      <h3 class="ft-h">Quick links</h3>
+      <h3 class="ft-h" data-i18n="ft.links">پیوندهای سریع</h3>
       <ul class="ft-list">
-        <li><a href="download/global-icon-kit-all-formats.zip" download>Download all icons (ZIP)</a></li>
-        <li><a href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener">Source on GitHub</a></li>
-        <li><a href="https://github.com/matrixteam403-hash/global-icon-kit/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li>
-        <li><a href="https://github.com/iconoir-icons/iconoir" target="_blank" rel="noopener">Icon source: Iconoir</a></li>
+        <li><a href="download/global-icon-kit-all-formats.zip" download data-i18n="ft.zip">دانلود همهٔ آیکون‌ها (ZIP)</a></li>
+        <li><a href="https://github.com/matrixteam403-hash/global-icon-kit" target="_blank" rel="noopener" data-i18n="ft.github">سورس در گیت‌هاب</a></li>
+        <li><a href="https://github.com/matrixteam403-hash/global-icon-kit/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="ft.lic">لایسنس MIT</a></li>
+        <li><a href="https://github.com/iconoir-icons/iconoir" target="_blank" rel="noopener" data-i18n="ft.src">منبع آیکون‌ها: Iconoir</a></li>
       </ul>
     </div>
   </div>
   <div class="wrap ft-bottom">
-    <p>Icons are from the open-source Iconoir project (MIT) and are offered for reuse with attribution appreciated.</p>
+    <p data-i18n="ft.copy">آیکون‌ها از پروژهٔ متن‌باز Iconoir (MIT) هستند و با ذکر منبع می‌توانید آزادانه استفاده کنید.</p>
     <p id="meta"></p>
   </div>
 </footer>
 
-<button class="fab" id="toTop" type="button" aria-label="Back to top" hidden><svg><use href="#i-up"/></svg></button>
+<button class="fab" id="toTop" type="button" data-i18n-attr="aria-label=fab.top" hidden><svg aria-hidden="true"><use href="#i-up"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js" defer></script>

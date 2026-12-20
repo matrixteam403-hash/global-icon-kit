@@ -2,11 +2,13 @@
 
 English, red-themed sibling of [iran-logo-kit](https://github.com/matrixteam403-hash/iran-logo-kit) — the same layout and features, but containing **1,671 open-source icons** from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT) instead of brand logos.
 
-**Live:** https://matrixteam403-hash.github.io/global-icon-kit/
+**Live:** https://matrixteam.cv/global-icon-kit/
 
 ## Design
-- Dark theme (black/grey) with a **red accent**, LTR, English UI
-- Same store-style layout as iran-logo-kit: sticky search header, gradient hero, category scroller, tabs, rounded cards, spec column
+- Charcoal dark theme with this project's own **red accent** (`#ef4444` / `#f87171`), local Vazirmatn font (no external CDN)
+- **Bilingual UI**: Persian (RTL) by default, with a FA/EN switch that also updates `lang`/`dir`, the page title, meta description and Open Graph/Twitter tags. No Persian text is left when English is active.
+- Hero with title, intro, call-to-action buttons and stat boxes computed from `data/icons.json` (files, unique icons, packs, categories, formats), an amber notice box and a short how-to-use guide
+- Store-style layout: sticky search header, category scroller, tabs, rounded cards, spec column
 - **Two separate, complete icon packs** selectable via tabs: **Regular** (1,383) and **Solid** (288) — plus an "All" view
 - Sticky header with live search and suggestions; `/` focuses search
 - Categories mega-menu (46 categories) with counters, mobile drawer, back-to-top button
@@ -14,12 +16,13 @@ English, red-themed sibling of [iran-logo-kit](https://github.com/matrixteam403-
 - Tile backgrounds: **Auto**, **Dark** (icons inverted to white) or **Light** (icons stay black)
 - Icon page: cover, SVG/PNG downloads, spec table (file sizes, other-pack twin), in-browser conversion to PNG/WebP/JPG up to 4096px, preview on several backgrounds and at 16–64px, ready-made HTML/Markdown/CSS snippets with copy buttons, related icons
 - Filters are stored in the URL (shareable) and "back" returns you to the same gallery spot
-- Fully responsive (mobile → desktop), keyboard-friendly (`/` for search, ← → for previous/next icon)
-- PWA: offline caching via `sw.js`, installable via `manifest.webmanifest`
+- Fully responsive (320px → 1440px, no horizontal overflow), keyboard-friendly (`/` for search, ← → for previous/next icon), visible focus rings, ARIA labels and `prefers-reduced-motion` support
+- Empty state with a "clear filters" button
+- PWA: offline caching via `sw.js` (versioned cache, old caches are removed on activate), installable via `manifest.webmanifest`
 
 ## Structure
 - `index.html` — page structure and icon sprite (SVG)
-- `styles.css` — styles (dark + red, LTR)
+- `styles.css` — styles (charcoal dark + red, RTL/LTR aware)
 - `app.js` — application logic (vanilla JS, no dependencies)
 - `sw.js` / `manifest.webmanifest` — offline support / installability
 - `data/icons.json` — gallery index (`id`, `name`, `slug`, `category`, `categoryEn`, `variant`, `svg`, `png`, `tags`, `svgSize`, `pngSize`)

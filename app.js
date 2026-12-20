@@ -22,7 +22,7 @@
   const icon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const variantLabel = x => (x.variant === "solid" ? "Solid" : "Regular");
   const dlName = (x, ext) => `${x.slug}-${x.variant}.${ext}`;
-  const fmtBytes = b => (b >= 1048576 ? `${n((b / 1048576).toFixed(1))} MB` : `${n(Math.max(0.1, b / 1024).toFixed(1))} KB`);
+  const fmtBytes = b => (b >= 1048576 ? `${nf((b / 1048576).toFixed(1))} MB` : `${nf(Math.max(0.1, b / 1024).toFixed(1))} KB`);
   const absUrl = p => new URL(p, location.href.split("#")[0]).href;
 
   /* plain-text normalisation for search */
@@ -38,6 +38,219 @@
       .replace(/q/g, "k").replace(/x/g, "ks")
       .replace(/[aeiouywvh]/g, "")
       .replace(/(.)\1+/g, "$1");
+  }
+
+  /* Persian names for the 46 categories of data/icons.json (keys are English slugs) */
+  const CAT_FA = {
+    "3d-editor": "ویرایشگر سه‌بعدی", "actions": "اکشن‌ها", "activities": "فعالیت‌ها", "animals": "حیوانات",
+    "animations": "انیمیشن‌ها", "audio": "صدا", "buildings": "ساختمان‌ها", "business": "کسب‌وکار",
+    "clothing": "پوشاک", "cloud": "ابر", "communication": "ارتباطات", "connectivity": "اتصال",
+    "database": "داده‌ها", "design-tools": "ابزار طراحی", "development": "توسعه", "devices": "دستگاه‌ها",
+    "docs": "اسناد", "editor": "ویرایشگر", "emojis": "ایموجی‌ها", "finance": "مالی",
+    "food": "غذا", "gaming": "بازی", "gestures": "حرکات دست", "git": "گیت",
+    "health": "سلامت", "home": "خانه", "identity": "هویت", "layout": "چیدمان",
+    "maps": "نقشه‌ها", "music": "موسیقی", "nature": "طبیعت", "navigation": "ناوبری",
+    "organization": "سازمان‌دهی", "other": "سایر", "photos-and-videos": "عکس و ویدیو", "science": "علوم",
+    "security": "امنیت", "shapes": "شکل‌ها", "shopping": "خرید", "social": "شبکه‌های اجتماعی",
+    "system": "سیستم", "tools": "ابزارها", "transport": "حمل‌ونقل", "typography": "تایپوگرافی",
+    "users": "کاربران", "weather": "آب‌وهوا"
+  };
+
+  /* ---------- i18n ---------- */
+  const LANG_KEY = "gik-lang";
+  let lang = document.documentElement.lang === "en" ? "en" : "fa";
+  const DICT = { fa: {}, en: {} };
+  const t = (key, ...args) => {
+    const dict = DICT[lang] || DICT.fa;
+    const v = dict[key] ?? DICT.fa[key] ?? key;
+    return typeof v === "function" ? v(...args) : v;
+  };
+  const nf = v => Number(v).toLocaleString(lang === "fa" ? "fa-IR" : "en-US");
+  const hasFa = s => /[\u0600-\u06FF]/.test(s || "");
+
+  /* i18n:common */
+  Object.assign(DICT.fa, {
+    "brand.name": "کیت آیکون", "brand.aria": "کیت آیکون جهانی — خانه", "skip": "پرش به محتوا",
+    "nav.aria": "منوی اصلی", "nav.cats": "دسته‌بندی‌ها", "nav.more": "بیشتر", "nav.zip": "دانلود همهٔ آیکون‌ها (ZIP)",
+    "nav.random": "یک آیکون تصادفی", "nav.about": "دربارهٔ پروژه", "nav.github": "سورس در گیت‌هاب", "nav.dl": "دانلود همه",
+    "gh.aria": "سورس پروژه در گیت‌هاب", "gh.icons": "آیکون", "lang.group": "زبان", "menu.open": "باز کردن منو",
+    "drawer.links": "پیوندها", "drawer.gallery": "گالری آیکون‌ها",
+    "search.label": "جستجوی آیکون", "search.ph": "جستجوی آیکون با نام…",
+    "fab.top": "بازگشت به بالا", "ft.top": "بازگشت به بالا",
+    "toast.copied": "کپی شد", "toast.copyFail": "کپی نشد", "toast.svgCopied": "کد SVG کپی شد"
+  });
+  Object.assign(DICT.en, {
+    "brand.name": "Icon Kit", "brand.aria": "Global Icon Kit — home", "skip": "Skip to content",
+    "nav.aria": "Main menu", "nav.cats": "Categories", "nav.more": "More", "nav.zip": "Download all icons (ZIP)",
+    "nav.random": "A random icon", "nav.about": "About the project", "nav.github": "Source on GitHub", "nav.dl": "Download all",
+    "gh.aria": "Project source on GitHub", "gh.icons": "icons", "lang.group": "Language", "menu.open": "Open menu",
+    "drawer.links": "Links", "drawer.gallery": "Icon gallery",
+    "search.label": "Search icons", "search.ph": "Search icons by name…",
+    "fab.top": "Back to top", "ft.top": "Back to top",
+    "toast.copied": "Copied", "toast.copyFail": "Copy failed", "toast.svgCopied": "SVG code copied"
+  });
+
+  /* i18n:home + gallery + detail */
+  Object.assign(DICT.fa, {
+    "doc.title": files => `کیت آیکون جهانی | ${files} آیکون متن‌باز SVG و PNG`,
+    "doc.icon": name => `${name} | آیکون در کیت آیکون جهانی`,
+    "doc.404": "پیدا نشد | کیت آیکون جهانی",
+    "hero.kicker": "رایگان و متن‌باز · بدون ثبت‌نام · دو پک کامل",
+    "hero.title": icons => `همهٔ آیکون‌های متن‌باز، <em>یک‌جا</em> — ${icons} آیکون آمادهٔ استفاده`,
+    "hero.text": (files, cats) => `مجموعه‌ای رایگان با لایسنس MIT: <strong>${files} فایل</strong> در <strong>دو پک کامل</strong> — Regular و Solid — در <strong>${cats} دسته‌بندی</strong>؛ هر آیکون به شکل SVG برداری همراه PNG شفاف.`,
+    "hero.browse": "مرور آیکون‌ها", "hero.zip": "دانلود همه (ZIP)", "hero.guide": "راهنمای استفاده",
+    "stat.files": "فایل آیکون", "stat.icons": "آیکون یکتا", "stat.packs": "پک", "stat.cats": "دسته‌بندی", "stat.formats": "فرمت خروجی",
+    "warn.title": "پیش از استفاده بخوانید",
+    "warn.text": "آیکون‌ها از پروژهٔ متن‌باز Iconoir هستند و با لایسنس MIT ارائه می‌شوند. قبل از استفادهٔ تجاری، متن لایسنس را بخوانید و منبع را ذکر کنید. فایل ZIP کامل حدود ۱۶ مگابایت است و ممکن است کمی زمان ببرد.",
+    "warn.chip": "لایسنس MIT · استفادهٔ آزاد با ذکر منبع",
+    "guide.title": "چطور از کیت استفاده کنم؟",
+    "guide.sub": "چهار قدم تا رسیدن به آیکون دلخواه.",
+    "guide.1.t": "جستجو کن", "guide.1.d": "نام آیکون یا تگ را بنویس؛ نتایج همان‌طور که تایپ می‌کنی فیلتر می‌شوند. کلید / جستجو را فعال می‌کند.",
+    "guide.2.t": "فیلتر کن", "guide.2.d": "با دسته‌بندی، پک (Regular/Solid) و مرتب‌سازی، فهرست را دقیق‌تر کن. فیلترها در آدرس صفحه ذخیره می‌شوند.",
+    "guide.3.t": "کپی کن", "guide.3.d": "روی هر کارت، SVG یا PNG را دانلود کن، یا در صفحهٔ آیکون کد SVG و لینک‌ها را با یک کلیک کپی کن.",
+    "guide.4.t": "هر اندازه بخواهی", "guide.4.d": "در صفحهٔ آیکون، SVG را در مرورگر به PNG، WebP یا JPG از ۲۵۶ تا ۴۰۹۶ پیکسل تبدیل کن.",
+    "gal.title": "گالری آیکون‌ها", "gal.sub": "روی هر آیکون کلیک کن تا صفحهٔ آن با دانلود SVG و PNG باز شود.",
+    "gal.random": "آیکون تصادفی", "gal.cats": "دسته‌بندی‌ها", "gal.all": "همه", "gal.pack": "پک",
+    "pack.regular": "Regular", "pack.solid": "Solid", "pack.all": "همه",
+    "tiles.group": "پس‌زمینهٔ کاشی", "tiles.auto": "پس‌زمینهٔ خودکار برای هر آیکون", "tiles.dark": "پس‌زمینهٔ تیره", "tiles.light": "پس‌زمینهٔ روشن",
+    "tiles.auto.s": "خودکار", "tiles.dark.s": "تیره", "tiles.light.s": "روشن",
+    "sort.label": "مرتب‌سازی", "sort.default": "مرتب‌سازی: پیش‌فرض", "sort.az": "نام: الف تا ی (A–Z)", "sort.za": "نام: ی تا الف (Z–A)",
+    "empty.title": "موردی پیدا نشد", "empty.text": "عبارت جستجو را عوض کن یا فیلترها را پاک کن.", "empty.clear": "پاک کردن فیلترها",
+    "more.show": "نمایش بیشتر", "more.count": (a, b) => `${a} از ${b} آیکون`, "more.btn": k => `نمایش ${k} آیکون بیشتر`,
+    "band.title": "کل مجموعه را یک‌جا بگیر",
+    "band.text": "این ZIP شامل SVG، PNG (۵۱۲ پیکسل، پس‌زمینهٔ شفاف)، فهرست CSV و لایسنس است.",
+    "band.btn": "دانلود ZIP (حدود ۱۶ مگابایت)",
+    "chip.search": "جستجو", "chip.rmSearch": "حذف جستجو", "chip.rmCat": "حذف فیلتر دسته‌بندی",
+    "res.icons": "آیکون", "res.clear": "پاک کردن همه",
+    "dl.svg": "دانلود SVG", "dl.png": "دانلود PNG",
+    "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.empty": q => `نتیجه‌ای برای «${q}» نیست.`,
+    "ft.desc": "مجموعهٔ رایگان و متن‌باز آیکون‌ها در دو پک کامل — Regular و Solid — به شکل SVG مقیاس‌پذیر و خروجی PNG شفاف؛ برای طراحان، برنامه‌نویسان و سازندگان.",
+    "ft.cats": "دسته‌بندی‌های محبوب", "ft.links": "پیوندهای سریع",
+    "ft.zip": "دانلود همهٔ آیکون‌ها (ZIP)", "ft.github": "سورس در گیت‌هاب", "ft.lic": "لایسنس MIT", "ft.src": "منبع آیکون‌ها: Iconoir",
+    "ft.copy": "آیکون‌ها از پروژهٔ متن‌باز Iconoir (MIT) هستند و با ذکر منبع می‌توانید آزادانه استفاده کنید.",
+    "meta.line": (files, icons, year) => `${files} فایل · ${icons} آیکون · ${year}`
+  });
+  Object.assign(DICT.en, {
+    "doc.title": files => `Global Icon Kit | ${files} open-source icons in SVG and PNG`,
+    "doc.icon": name => `${name} | Global Icon Kit`,
+    "doc.404": "Not found | Global Icon Kit",
+    "hero.kicker": "Free and open source · No sign-up · Two complete packs",
+    "hero.title": icons => `Every open-source icon, <em>in one place</em> — ${icons} icons ready to use`,
+    "hero.text": (files, cats) => `A free, MIT-licensed collection: <strong>${files} files</strong> in <strong>two complete packs</strong> — Regular and Solid — across <strong>${cats} categories</strong>, each as a vector SVG with a transparent PNG.`,
+    "hero.browse": "Browse icons", "hero.zip": "Download all (ZIP)", "hero.guide": "How to use",
+    "stat.files": "icon files", "stat.icons": "unique icons", "stat.packs": "packs", "stat.cats": "categories", "stat.formats": "output formats",
+    "warn.title": "Read this before you use it",
+    "warn.text": "The icons come from the open-source Iconoir project and are offered under the MIT license. Read the license text before commercial use, and credit the source. The full ZIP is about 16 MB, so it may take a moment.",
+    "warn.chip": "MIT license · free to use with attribution",
+    "guide.title": "How do I use the kit?",
+    "guide.sub": "Four steps to the icon you want.",
+    "guide.1.t": "Search", "guide.1.d": "Type an icon name or a tag; results filter as you type. The / key focuses the search.",
+    "guide.2.t": "Filter", "guide.2.d": "Narrow the list by category, pack (Regular/Solid) and sort order. Filters are saved in the page address.",
+    "guide.3.t": "Copy", "guide.3.d": "Download SVG or PNG from any card, or copy the SVG code and links with one click on the icon page.",
+    "guide.4.t": "Any size you want", "guide.4.d": "On the icon page, convert the SVG in your browser to PNG, WebP or JPG from 256 to 4096 pixels.",
+    "gal.title": "Icon gallery", "gal.sub": "Click any icon to open its page with SVG and PNG downloads.",
+    "gal.random": "Random icon", "gal.cats": "Categories", "gal.all": "All", "gal.pack": "Pack", "pack.all": "All",
+    "tiles.group": "Tile background", "tiles.auto": "Automatic background for each icon", "tiles.dark": "Dark background", "tiles.light": "Light background",
+    "tiles.auto.s": "Auto", "tiles.dark.s": "Dark", "tiles.light.s": "Light",
+    "sort.label": "Sort", "sort.default": "Sort: default", "sort.az": "Name: A to Z", "sort.za": "Name: Z to A",
+    "empty.title": "No matches found", "empty.text": "Try a different search term or clear the filters.", "empty.clear": "Clear filters",
+    "more.show": "Show more", "more.count": (a, b) => `${a} of ${b} icons`, "more.btn": k => `Show ${k} more icons`,
+    "band.title": "Get the whole collection at once",
+    "band.text": "The ZIP includes SVG, PNG (512px, transparent background), a CSV index and the license.",
+    "band.btn": "Download ZIP (about 16 MB)",
+    "chip.search": "Search", "chip.rmSearch": "Remove search", "chip.rmCat": "Remove category filter",
+    "res.icons": "icons", "res.clear": "Clear all",
+    "dl.svg": "Download SVG", "dl.png": "Download PNG",
+    "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.empty": q => `No results for “${q}”.`,
+    "ft.desc": "A free, open-source collection of icons in two complete packs — Regular and Solid — as scalable SVG with transparent PNG exports; for designers, developers and makers.",
+    "ft.cats": "Popular categories", "ft.links": "Quick links",
+    "ft.zip": "Download all icons (ZIP)", "ft.github": "Source on GitHub", "ft.lic": "MIT License", "ft.src": "Icon source: Iconoir",
+    "ft.copy": "Icons are from the open-source Iconoir project (MIT) and are offered for reuse with attribution appreciated.",
+    "meta.line": (files, icons, year) => `${files} files · ${icons} icons · ${year}`
+  });
+
+  /* i18n:detail */
+  Object.assign(DICT.fa, {
+    "bc.label": "مسیر صفحه", "bc.home": "خانه", "bc.prev": "آیکون قبلی (←)", "bc.next": "آیکون بعدی (→)",
+    "side.aria": "دانلودها و مشخصات", "ribbon": "رایگان", "side.svg": "دانلود SVG", "side.png": "دانلود PNG ۵۱۲ پیکسل",
+    "spec.pack": "پک", "spec.cat": "دسته‌بندی", "spec.fmt": "فرمت‌ها", "spec.dim": "ابعاد PNG", "spec.svgSize": "حجم SVG", "spec.pngSize": "حجم PNG",
+    "spec.other": v => `نسخهٔ ${v}`, "spec.otherAria": v => `دیدن نسخهٔ ${v}`,
+    "p.sub": (name, cat, v) => `آیکون ${name} از دستهٔ ${cat} — پک ${v}، آمادهٔ دانلود به شکل برداری مقیاس‌پذیر و تصویر شفاف.`,
+    "p.format": "فرمت",
+    "cv.title": name => `آیکون ${name} را در هر اندازه‌ای بگیر!`,
+    "cv.text": "فرمت و اندازه را انتخاب کن — تبدیل همین‌جا در مرورگر و از فایل برداری انجام می‌شود.",
+    "cv.fmt": "فرمت", "cv.size": "اندازه", "cv.btn": "دانلود",
+    "cv.png": "PNG شفاف", "cv.webp": "WebP شفاف", "cv.jpg": "JPG با پس‌زمینهٔ سفید",
+    "tab.group": "بخش‌ها", "tab.preview": "پیش‌نمایش", "tab.code": "کد و لینک‌ها", "tab.related": "آیکون‌های مرتبط",
+    "stage.group": "پس‌زمینهٔ پیش‌نمایش", "stage.dark": "تیره", "stage.light": "روشن", "stage.checker": "شفاف", "stage.red": "قرمز", "stage.sizes": "پیش‌نمایش در اندازه‌های کوچک",
+    "code.svgLink": "لینک SVG", "code.pngLink": "لینک PNG", "code.copy": "کپی", "code.copySvg": "کپی کد SVG", "code.open": "باز کردن فایل SVG",
+    "code.note": "آیکون‌ها از پروژهٔ متن‌باز Iconoir (MIT) هستند. پیش از استفادهٔ تجاری لایسنس را بررسی کنید.",
+    "rel.none": "آیکون دیگری در این دسته‌بندی نیست.", "rel.all": k => `دیدن همهٔ ${k} آیکون این دسته‌بندی`,
+    "conv.ok": (f, s) => `فایل ${f} در ${s} پیکسل آماده شد`, "conv.fail": "تبدیل نشد — از دانلود مستقیم SVG یا PNG استفاده کنید",
+    "nf.title": "این آیکون پیدا نشد", "nf.text": "ممکن است آدرس اشتباه باشد یا آیکون جابه‌جا شده باشد.", "nf.back": "بازگشت به گالری",
+    "load.fail": "داده‌ها بارگذاری نشد", "load.failText": "اتصال را بررسی کن و دوباره تلاش کن.", "load.retry": "تلاش دوباره",
+    "meta.desc": (files, cats) => `${files} آیکون متن‌باز SVG و PNG در دو پک کامل، ${cats} دسته‌بندی، با جستجو، فیلتر و دانلود رایگان.`
+  });
+  Object.assign(DICT.en, {
+    "bc.label": "Breadcrumb", "bc.home": "Home", "bc.prev": "Previous icon (←)", "bc.next": "Next icon (→)",
+    "side.aria": "Downloads and specs", "ribbon": "FREE", "side.svg": "Download SVG", "side.png": "Download PNG 512px",
+    "spec.pack": "Pack", "spec.cat": "Category", "spec.fmt": "Formats", "spec.dim": "Dimensions", "spec.svgSize": "SVG size", "spec.pngSize": "PNG size",
+    "spec.other": v => `${v} version`, "spec.otherAria": v => `View the ${v} version`,
+    "p.sub": (name, cat, v) => `The ${name} icon from the ${cat} category — ${v} pack, ready to download as scalable vector and transparent raster.`,
+    "p.format": "Format",
+    "cv.title": name => `Get the ${name} icon at any size!`,
+    "cv.text": "Pick a format and size — the conversion runs right here in your browser, from the vector file.",
+    "cv.fmt": "Format", "cv.size": "Size", "cv.btn": "Download",
+    "cv.png": "Transparent PNG", "cv.webp": "Transparent WebP", "cv.jpg": "JPG with white background",
+    "tab.group": "Sections", "tab.preview": "Preview", "tab.code": "Code & links", "tab.related": "Related icons",
+    "stage.group": "Preview background", "stage.dark": "Dark", "stage.light": "Light", "stage.checker": "Transparent", "stage.red": "Red", "stage.sizes": "Preview at small sizes",
+    "code.svgLink": "SVG link", "code.pngLink": "PNG link", "code.copy": "Copy", "code.copySvg": "Copy SVG code", "code.open": "Open SVG file",
+    "code.note": "Icons come from the open-source Iconoir project (MIT). Check the license before commercial use.",
+    "rel.none": "No other icons in this category.", "rel.all": k => `See all ${k} icons in this category`,
+    "conv.ok": (f, s) => `${f} file at ${s}px is ready`, "conv.fail": "Conversion failed — use the direct SVG/PNG download instead",
+    "nf.title": "This icon was not found", "nf.text": "The address may be wrong, or the icon may have moved.", "nf.back": "Back to the gallery",
+    "load.fail": "Failed to load data", "load.failText": "Check your connection and try again.", "load.retry": "Retry",
+    "meta.desc": (files, cats) => `${files} open-source SVG and PNG icons in two complete packs, ${cats} categories, with search, filters and free downloads.`
+  });
+
+  function applyI18n(root = document) {
+    root.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+    root.querySelectorAll("[data-i18n-attr]").forEach(el => {
+      for (const pair of el.dataset.i18nAttr.split(",")) {
+        const [attr, key] = pair.split("=");
+        if (attr && key) el.setAttribute(attr.trim(), t(key.trim()));
+      }
+    });
+  }
+  function setLang(l, { save = true } = {}) {
+    lang = l === "en" ? "en" : "fa";
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+    if (save) { try { localStorage.setItem(LANG_KEY, lang); } catch { /* ignore */ } }
+    document.querySelectorAll(".lang-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    applyI18n();
+    syncMeta();
+    if (!data.length) return;
+    buildMenus();
+    if (view === "detail" || view === "404") { route(); return; }
+    const y = window.scrollY;
+    home();
+    window.scrollTo({ top: y });
+  }
+
+  /* keeps the page title, description and Open Graph tags in step with the language */
+  function syncMeta(extra = {}) {
+    const set = (sel, val) => { const el = document.head.querySelector(sel); if (el && val != null) el.setAttribute("content", val); };
+    const title = extra.title || t("doc.title", nf(stats.files || 0));
+    const desc = extra.desc || t("meta.desc", nf(stats.files || 0), nf(stats.cats || 0));
+    document.title = title;
+    set('meta[name="description"]', desc);
+    set('meta[property="og:title"]', title);
+    set('meta[property="og:description"]', desc);
+    set('meta[property="og:locale"]', lang === "fa" ? "fa_IR" : "en_US");
+    set('meta[property="og:locale:alternate"]', lang === "fa" ? "en_US" : "fa_IR");
+    set('meta[name="twitter:title"]', title);
+    set('meta[name="twitter:description"]', desc);
   }
 
   /* ---------- state ---------- */
@@ -156,9 +369,10 @@
   /* ---------- home ---------- */
   function home() {
     view = "home";
-    document.title = "Global Icon Kit — 1,671 open-source icons in SVG & PNG";
+    document.title = t("doc.title", nf(stats.files));
     const art = FEATURED.map(id => byId.get(id)).filter(Boolean)
       .map(x => `<div class="art">${imgTag(x, "", false)}</div>`).join("");
+    const statBox = (k, v, ic) => `<div class="stat">${icon(ic)}<b>${v}</b><span>${k}</span></div>`;
 
     app.innerHTML = `
       <div class="wrap">
@@ -166,50 +380,74 @@
           <div class="promo-bg"></div>
           <div class="promo-art" aria-hidden="true">${art}</div>
           <div class="promo-body">
-            <div class="chips">
-              <span class="score">Files <b>${n(stats.files)}</b></span>
-              <span class="chip"><b>${n(stats.icons)}</b> icons</span>
-              <span class="chip"><b>${n(stats.cats)}</b> categories</span>
-              <span class="chip">SVG · PNG</span>
-            </div>
-            <h1 id="hero-t" tabindex="-1">All open-source icons, in one place!</h1>
-            <p>A free, MIT-licensed collection: <strong>${n(stats.files)} files</strong> in <strong>two complete packs</strong> — Regular and Solid — across <strong>${n(stats.cats)} categories</strong>, each as vector SVG with a transparent PNG.</p>
+            <span class="kicker"><i aria-hidden="true"></i>${t("hero.kicker")}</span>
+            <h1 id="hero-t" tabindex="-1">${t("hero.title", nf(stats.icons))}</h1>
+            <p class="lead">${t("hero.text", nf(stats.files), nf(stats.cats))}</p>
             <div class="actions">
-              <a class="btn btn-white" href="#logos" data-go="logos">${icon("grid")}Browse icons</a>
-              <a class="btn btn-glass" href="${ZIP}" download>${icon("download")}Download all (ZIP)</a>
+              <a class="btn btn-white" href="#logos" data-go="logos">${icon("grid")}${t("hero.browse")}</a>
+              <a class="btn btn-glass" href="${ZIP}" download>${icon("download")}${t("hero.zip")}</a>
+              <a class="btn btn-glass" href="#guide" data-go="guide">${icon("book")}${t("hero.guide")}</a>
             </div>
+            <div class="hero-stats">
+              ${statBox(t("stat.files"), nf(stats.files), "layers")}
+              ${statBox(t("stat.icons"), nf(stats.icons), "grid")}
+              ${statBox(t("stat.packs"), nf(stats.packs), "vector")}
+              ${statBox(t("stat.cats"), nf(stats.cats), "tag")}
+              ${statBox(t("stat.formats"), "SVG · PNG", "file")}
+            </div>
+          </div>
+        </section>
+
+        <div class="alert" role="note">
+          <span class="alert-ic">${icon("warn")}</span>
+          <div>
+            <strong>${t("warn.title")}</strong>
+            <p>${t("warn.text")}</p>
+            <span class="chip">${icon("check")}${t("warn.chip")}</span>
+          </div>
+        </div>
+
+        <section class="sec guide" id="guide" aria-labelledby="guide-t">
+          <div class="sec-head">
+            <div>
+              <h2 id="guide-t">${t("guide.title")}</h2>
+              <p>${t("guide.sub")}</p>
+            </div>
+          </div>
+          <div class="guide-grid">
+            ${[["search", "guide.1"], ["tag", "guide.2"], ["copy", "guide.3"], ["download", "guide.4"]].map(([ic, k]) => `<div class="guide-card"><span>${icon(ic)}</span><h3>${t(k + ".t")}</h3><p>${t(k + ".d")}</p></div>`).join("")}
           </div>
         </section>
 
         <section class="sec" id="logos" aria-labelledby="g-t">
           <div class="sec-head">
             <div>
-              <h2 id="g-t">Icon gallery</h2>
-              <p>Click any icon to open its page with SVG and PNG downloads.</p>
+              <h2 id="g-t">${t("gal.title")}</h2>
+              <p>${t("gal.sub")}</p>
             </div>
-            <a class="btn btn-ghost btn-sm" href="#/random" data-random>${icon("shuffle")}Random icon</a>
+            <a class="btn btn-ghost btn-sm" href="#/random" data-random>${icon("shuffle")}${t("gal.random")}</a>
           </div>
 
-          <div class="cats" id="cats" role="group" aria-label="Categories">
-            <button class="cat" type="button" data-cat="all">All <em></em></button>
-            ${cats.map(c => `<button class="cat" type="button" data-cat="${esc(c.key)}">${esc(c.en)} <em></em></button>`).join("")}
+          <div class="cats" id="cats" role="group" aria-label="${t("gal.cats")}">
+            <button class="cat" type="button" data-cat="all">${t("gal.all")} <em></em></button>
+            ${cats.map(c => `<button class="cat" type="button" data-cat="${esc(c.key)}">${esc(lang === "fa" ? (c.fa || c.en) : c.en)} <em></em></button>`).join("")}
           </div>
 
-          <div class="tabs" role="group" aria-label="Pack">
-            <button class="tab" type="button" data-v="regular">${icon("vector")}Regular <span class="n" data-n="regular"></span></button>
-            <button class="tab" type="button" data-v="solid">${icon("grid")}Solid <span class="n" data-n="solid"></span></button>
-            <button class="tab" type="button" data-v="all">${icon("layers")}All <span class="n" data-n="all"></span></button>
+          <div class="tabs" role="group" aria-label="${t("gal.pack")}">
+            <button class="tab" type="button" data-v="regular">${icon("vector")}${t("pack.regular")} <span class="n" data-n="regular"></span></button>
+            <button class="tab" type="button" data-v="solid">${icon("grid")}${t("pack.solid")} <span class="n" data-n="solid"></span></button>
+            <button class="tab" type="button" data-v="all">${icon("layers")}${t("pack.all")} <span class="n" data-n="all"></span></button>
             <div class="tabs-end">
-              <div class="seg" role="group" aria-label="Tile background">
-                <button type="button" data-tiles="auto" title="Automatic background for each icon">${icon("auto")}<span>Auto</span></button>
-                <button type="button" data-tiles="dark" title="Dark background">${icon("moon")}<span>Dark</span></button>
-                <button type="button" data-tiles="light" title="Light background">${icon("sun")}<span>Light</span></button>
+              <div class="seg" role="group" aria-label="${t("tiles.group")}">
+                <button type="button" data-tiles="auto" title="${t("tiles.auto")}" aria-label="${t("tiles.auto")}">${icon("auto")}<span>${t("tiles.auto.s")}</span></button>
+                <button type="button" data-tiles="dark" title="${t("tiles.dark")}" aria-label="${t("tiles.dark")}">${icon("moon")}<span>${t("tiles.dark.s")}</span></button>
+                <button type="button" data-tiles="light" title="${t("tiles.light")}" aria-label="${t("tiles.light")}">${icon("sun")}<span>${t("tiles.light.s")}</span></button>
               </div>
-              <label class="sr-only" for="sort">Sort</label>
+              <label class="sr-only" for="sort">${t("sort.label")}</label>
               <select class="select" id="sort">
-                <option value="default">Sort: default</option>
-                <option value="az">Name: A to Z</option>
-                <option value="za">Name: Z to A</option>
+                <option value="default">${t("sort.default")}</option>
+                <option value="az">${t("sort.az")}</option>
+                <option value="za">${t("sort.za")}</option>
               </select>
             </div>
           </div>
@@ -217,12 +455,12 @@
           <div class="resbar" id="resbar" aria-live="polite"></div>
           <div class="grid" id="grid"></div>
           <div class="empty hidden" id="empty">
-            <b>No matches found</b>
-            Try a different search term or clear the filters.
-            <div><button class="btn btn-ghost" type="button" data-clear>Clear filters</button></div>
+            <b>${t("empty.title")}</b>
+            ${t("empty.text")}
+            <div><button class="btn btn-ghost" type="button" data-clear>${t("empty.clear")}</button></div>
           </div>
           <div class="more" id="more" hidden>
-            <button class="btn btn-ghost" type="button" data-more>Show more</button>
+            <button class="btn btn-ghost" type="button" data-more>${t("more.show")}</button>
             <div class="progress"><i id="prog"></i></div>
             <small id="moreTxt"></small>
           </div>
@@ -233,12 +471,12 @@
             <div class="band-txt">
               <span class="band-ic">${icon("zip")}</span>
               <div>
-                <h2 id="d-t">Get the whole collection at once</h2>
-                <p>The ZIP includes SVG, PNG (512px, transparent background), a CSV index and the license.</p>
+                <h2 id="d-t">${t("band.title")}</h2>
+                <p>${t("band.text")}</p>
                 <div class="chips"><span class="chip">SVG</span><span class="chip">PNG 512px</span><span class="chip">CSV</span><span class="chip">MIT</span></div>
               </div>
             </div>
-            <a class="btn btn-white btn-lg" href="${ZIP}" download>${icon("download")}Download ZIP (about 16 MB)</a>
+            <a class="btn btn-white btn-lg" href="${ZIP}" download>${icon("download")}${t("band.btn")}</a>
           </div>
         </section>
       </div>`;
@@ -261,18 +499,19 @@
   }
 
   function card(x, showVariant) {
+    const cat = lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn;
     return `
       <article class="card">
-        <a class="card-link" href="#/icon/${encodeURIComponent(x.id)}" aria-label="${esc(x.name)} — ${esc(x.categoryEn)}, ${variantLabel(x)} pack"></a>
+        <a class="card-link" href="#/icon/${encodeURIComponent(x.id)}" aria-label="${esc(x.name)} — ${esc(cat)}, ${variantLabel(x)}"></a>
         <div ${tileAttrs(x, "tile ld")}>${imgTag(x)}
           <div class="quick">
-            <a href="${esc(x.svg)}" download="${esc(dlName(x, "svg"))}" aria-label="Download SVG ${esc(x.name)}">${icon("download")}SVG</a>
-            <a href="${esc(x.png)}" download="${esc(dlName(x, "png"))}" aria-label="Download PNG ${esc(x.name)}">${icon("download")}PNG</a>
+            <a href="${esc(x.svg)}" download="${esc(dlName(x, "svg"))}" aria-label="${t("dl.svg")} ${esc(x.name)}">${icon("download")}SVG</a>
+            <a href="${esc(x.png)}" download="${esc(dlName(x, "png"))}" aria-label="${t("dl.png")} ${esc(x.name)}">${icon("download")}PNG</a>
           </div>
         </div>
         <div class="card-meta">
           <div class="card-name">${esc(x.name)}</div>
-          <div class="card-cat">${esc(x.categoryEn)}${showVariant ? ` · <span class="v">${variantLabel(x)}</span>` : ""}</div>
+          <div class="card-cat">${esc(cat)}${showVariant ? ` · <span class="v">${variantLabel(x)}</span>` : ""}</div>
         </div>
       </article>`;
   }
@@ -285,30 +524,31 @@
     grid.innerHTML = part.map(x => card(x, state.v === "all")).join("");
     settleImages(grid);
 
-    $$(".tabs [data-n]").forEach(el => { el.textContent = n(counts[el.dataset.n]); });
+    $$(".tabs [data-n]").forEach(el => { el.textContent = nf(counts[el.dataset.n]); });
     let total = 0;
     $$("#cats .cat").forEach(b => {
       const k = b.dataset.cat;
       if (k === "all") return;
       const c = perCat.get(k) || 0; total += c;
-      b.querySelector("em").textContent = n(c);
+      b.querySelector("em").textContent = nf(c);
     });
-    $('#cats .cat[data-cat="all"] em').textContent = n(total);
+    $('#cats .cat[data-cat="all"] em').textContent = nf(total);
 
-    const catName = state.cat !== "all" ? cats.find(c => c.key === state.cat)?.en : "";
+    const catObj = state.cat !== "all" ? cats.find(c => c.key === state.cat) : null;
+    const catName = catObj ? (lang === "fa" ? (catObj.fa || catObj.en) : catObj.en) : "";
     const chips = [];
-    if (state.q) chips.push(`<span class="fchip">Search: “${esc(state.q)}” <button type="button" data-unset="q" aria-label="Remove search">${icon("close")}</button></span>`);
-    if (catName) chips.push(`<span class="fchip">${esc(catName)} <button type="button" data-unset="cat" aria-label="Remove category filter">${icon("close")}</button></span>`);
+    if (state.q) chips.push(`<span class="fchip">${t("chip.search")}: “${esc(state.q)}” <button type="button" data-unset="q" aria-label="${t("chip.rmSearch")}">${icon("close")}</button></span>`);
+    if (catName) chips.push(`<span class="fchip">${esc(catName)} <button type="button" data-unset="cat" aria-label="${t("chip.rmCat")}">${icon("close")}</button></span>`);
     const packSuffix = state.v !== "all" ? ` · ${variantLabel({ variant: state.v })}` : "";
-    $("#resbar").innerHTML = `<span><b>${n(list.length)}</b> icons${packSuffix}</span>${chips.join("")}${chips.length > 1 ? `<button class="linkish" type="button" data-clear>Clear all</button>` : ""}`;
+    $("#resbar").innerHTML = `<span><b>${nf(list.length)}</b> ${t("res.icons")}${packSuffix}</span>${chips.join("")}${chips.length > 1 ? `<button class="linkish" type="button" data-clear>${t("res.clear")}</button>` : ""}`;
 
     $("#empty").classList.toggle("hidden", list.length > 0);
     const more = $("#more");
     more.hidden = list.length <= state.shown;
     if (!more.hidden) {
-      $("#moreTxt").textContent = `${n(part.length)} of ${n(list.length)} icons`;
+      $("#moreTxt").textContent = t("more.count", nf(part.length), nf(list.length));
       $("#prog").style.width = `${(part.length / list.length) * 100}%`;
-      more.querySelector("button").textContent = `Show ${n(Math.min(PAGE, list.length - part.length))} more icons`;
+      more.querySelector("button").textContent = t("more.btn", nf(Math.min(PAGE, list.length - part.length)));
     }
   }
 
@@ -339,7 +579,7 @@
 
   function detail(x) {
     view = "detail";
-    document.title = `Icon: ${x.name} | Global Icon Kit`;
+    document.title = t("doc.icon", x.name);
     const v = variantLabel(x);
     const nb = neighbors(x);
     const other = twin(x);
@@ -348,9 +588,10 @@
     const svgUrl = absUrl(x.svg);
     const pngUrl = absUrl(x.png);
     const stageBg = "dark";
+    const cat = lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn;
     const codes = [
-      ["link", "SVG link", svgUrl],
-      ["link", "PNG link", pngUrl],
+      ["link", t("code.svgLink"), svgUrl],
+      ["link", t("code.pngLink"), pngUrl],
       ["code", "HTML", `<img src="${svgUrl}" alt="${x.name}" width="96" height="96">`],
       ["code", "Markdown", `![${x.name}](${svgUrl})`],
       ["code", "CSS", `background-image: url("${svgUrl}");`]
@@ -359,46 +600,46 @@
 
     app.innerHTML = `
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <a href="#/">Home</a>${icon("chev")}
-          <a href="#/?cat=${encodeURIComponent(x.category)}">${esc(x.categoryEn)}</a>${icon("chev")}
+        <nav class="crumbs" aria-label="${t("bc.label")}">
+          <a href="#/">${t("bc.home")}</a>${icon("chev")}
+          <a href="#/?cat=${encodeURIComponent(x.category)}">${esc(cat)}</a>${icon("chev")}
           <span aria-current="page">${esc(x.name)}</span>
           <span class="nav">
-            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.prev.id)}" title="Previous icon (←)" aria-label="Previous icon: ${esc(nb.prev.name)}">${icon("chev")}</a>
-            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.next.id)}" title="Next icon (→)" aria-label="Next icon: ${esc(nb.next.name)}">${icon("chev-r")}</a>
+            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.prev.id)}" title="${t("bc.prev")}" aria-label="${t("bc.prev")}: ${esc(nb.prev.name)}">${icon("chev")}</a>
+            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.next.id)}" title="${t("bc.next")}" aria-label="${t("bc.next")}: ${esc(nb.next.name)}">${icon("chev-r")}</a>
           </span>
         </nav>
 
         <div class="product">
-          <aside class="side" aria-label="Downloads and specs">
+          <aside class="side" aria-label="${t("side.aria")}">
             <div ${tileAttrs(x, "tile cover ld")}>
               ${imgTag(x, "", false)}
-              <span class="ribbon">FREE</span>
+              <span class="ribbon">${t("ribbon")}</span>
             </div>
             <div class="side-actions">
-              <a class="btn btn-block btn-lg" href="${esc(x.svg)}" download="${esc(dlName(x, "svg"))}">${icon("download")}Download SVG</a>
-              <a class="btn btn-block btn-outline" href="${esc(x.png)}" download="${esc(dlName(x, "png"))}">${icon("image")}Download PNG 512px</a>
+              <a class="btn btn-block btn-lg" href="${esc(x.svg)}" download="${esc(dlName(x, "svg"))}">${icon("download")}${t("side.svg")}</a>
+              <a class="btn btn-block btn-outline" href="${esc(x.png)}" download="${esc(dlName(x, "png"))}">${icon("image")}${t("side.png")}</a>
             </div>
             <dl class="specs">
-              <div><dt>Pack</dt><dd>${icon(packIcon)}${v}</dd></div>
-              <div><dt>Category</dt><dd>${icon("tag")}<a href="#/?cat=${encodeURIComponent(x.category)}">${esc(x.categoryEn)}</a></dd></div>
-              <div><dt>Formats</dt><dd>${icon("file")}<span class="ltr">SVG · PNG</span></dd></div>
-              <div><dt>PNG size</dt><dd>${icon("ruler")}<span class="ltr">512 × 512</span></dd></div>
-              ${x.svgSize ? `<div><dt>SVG size</dt><dd>${icon("vector")}<span class="ltr">${fmtBytes(x.svgSize)}</span></dd></div>` : ""}
-              ${x.pngSize ? `<div><dt>PNG size</dt><dd>${icon("image")}<span class="ltr">${fmtBytes(x.pngSize)}</span></dd></div>` : ""}
-              ${other ? `<div><dt>${variantLabel(other)} version</dt><dd><a class="mini" href="#/icon/${encodeURIComponent(other.id)}" title="View the ${variantLabel(other)} version" aria-label="View the ${variantLabel(other)} version">${imgTag(other)}</a></dd></div>` : ""}
+              <div><dt>${t("spec.pack")}</dt><dd>${icon(packIcon)}${v}</dd></div>
+              <div><dt>${t("spec.cat")}</dt><dd>${icon("tag")}<a href="#/?cat=${encodeURIComponent(x.category)}">${esc(cat)}</a></dd></div>
+              <div><dt>${t("spec.fmt")}</dt><dd>${icon("file")}<span class="ltr">SVG · PNG</span></dd></div>
+              <div><dt>${t("spec.dim")}</dt><dd>${icon("ruler")}<span class="ltr">512 × 512</span></dd></div>
+              ${x.svgSize ? `<div><dt>${t("spec.svgSize")}</dt><dd>${icon("vector")}<span class="ltr">${fmtBytes(x.svgSize)}</span></dd></div>` : ""}
+              ${x.pngSize ? `<div><dt>${t("spec.pngSize")}</dt><dd>${icon("image")}<span class="ltr">${fmtBytes(x.pngSize)}</span></dd></div>` : ""}
+              ${other ? `<div><dt>${t("spec.other", variantLabel(other))}</dt><dd><a class="mini" href="#/icon/${encodeURIComponent(other.id)}" title="${t("spec.otherAria", variantLabel(other))}" aria-label="${t("spec.otherAria", variantLabel(other))}">${imgTag(other)}</a></dd></div>` : ""}
             </dl>
           </aside>
 
           <div class="main">
             <header class="p-head">
               <h1 class="p-title" tabindex="-1"><span>${esc(x.name)}</span></h1>
-              <p class="p-sub">The ${esc(x.name)} icon from the ${esc(x.categoryEn)} category — ${v} pack, ready to download as scalable vector and transparent raster.</p>
+              <p class="p-sub">${t("p.sub", esc(x.name), esc(cat), v)}</p>
               <div class="chips">
-                <span class="score">Format <b>SVG</b></span>
+                <span class="score">${t("p.format")} <b>SVG</b></span>
                 <span class="chip">PNG 512px</span>
                 <span class="chip">${icon(packIcon)}${v}</span>
-                <span class="chip">${icon("tag")}${esc(x.categoryEn)}</span>
+                <span class="chip">${icon("tag")}${esc(cat)}</span>
               </div>
             </header>
 
@@ -408,43 +649,43 @@
                 <div ${tileAttrs(x, "art-one tile")}>${imgTag(x, "", false)}</div>
               </div>
               <div class="promo-body">
-                <h2 id="cv-t">Get the <span class="ltr">${esc(x.name)}</span> icon at any size!</h2>
-                <p>Pick a format and size — the conversion runs right here in your browser, from the vector file.</p>
+                <h2 id="cv-t">${t("cv.title", `<span class="ltr">${esc(x.name)}</span>`)}</h2>
+                <p>${t("cv.text")}</p>
                 <div class="conv">
-                  <label class="sr-only" for="fmt">Format</label>
+                  <label class="sr-only" for="fmt">${t("cv.fmt")}</label>
                   <select class="select" id="fmt">
-                    <option value="png">Transparent PNG</option>
-                    <option value="webp">Transparent WebP</option>
-                    <option value="jpg">JPG with white background</option>
+                    <option value="png">${t("cv.png")}</option>
+                    <option value="webp">${t("cv.webp")}</option>
+                    <option value="jpg">${t("cv.jpg")}</option>
                   </select>
-                  <label class="sr-only" for="fmtSize">Size</label>
+                  <label class="sr-only" for="fmtSize">${t("cv.size")}</label>
                   <select class="select" id="fmtSize">
-                    <option value="256">256 pixels</option>
-                    <option value="512">512 pixels</option>
-                    <option value="1024" selected>1024 pixels</option>
-                    <option value="2048">2048 pixels</option>
-                    <option value="4096">4096 pixels</option>
+                    <option value="256">256 px</option>
+                    <option value="512">512 px</option>
+                    <option value="1024" selected>1024 px</option>
+                    <option value="2048">2048 px</option>
+                    <option value="4096">4096 px</option>
                   </select>
-                  <button class="btn btn-white" id="convBtn" type="button">${icon("download")}Download</button>
+                  <button class="btn btn-white" id="convBtn" type="button">${icon("download")}${t("cv.btn")}</button>
                 </div>
               </div>
             </section>
 
             <div class="detail-tabs">
-              <div class="tabs" role="tablist" aria-label="Sections">
-                <button class="tab on" type="button" role="tab" aria-selected="true" data-panel="preview">${icon("eye")}Preview</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-panel="code">${icon("code")}Code &amp; links</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-panel="related">${icon("grid")}Related icons <span class="n">${n(related.length)}</span></button>
+              <div class="tabs" role="tablist" aria-label="${t("tab.group")}">
+                <button class="tab on" type="button" role="tab" aria-selected="true" data-panel="preview">${icon("eye")}${t("tab.preview")}</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-panel="code">${icon("code")}${t("tab.code")}</button>
+                <button class="tab" type="button" role="tab" aria-selected="false" data-panel="related">${icon("grid")}${t("tab.related")} <span class="n">${nf(related.length)}</span></button>
               </div>
 
               <div class="panel" data-panel="preview" role="tabpanel">
                 <div class="stage ${stageBg}" id="stage">${imgTag(x, "", false)}</div>
                 <div class="stage-bar">
-                  <div class="seg" role="group" aria-label="Preview background">
-                    ${[["dark", "Dark"], ["light", "Light"], ["checker", "Transparent"], ["red", "Red"]].map(([k, t]) =>
-                      `<button type="button" data-stage="${k}" class="${k === stageBg ? "on" : ""}"><i class="swatch ${k}"></i><span>${t}</span></button>`).join("")}
+                  <div class="seg" role="group" aria-label="${t("stage.group")}">
+                    ${[["dark", "stage.dark"], ["light", "stage.light"], ["checker", "stage.checker"], ["red", "stage.red"]].map(([k, key]) =>
+                      `<button type="button" data-stage="${k}" class="${k === stageBg ? "on" : ""}" aria-pressed="${k === stageBg}"><i class="swatch ${k}"></i><span>${t(key)}</span></button>`).join("")}
                   </div>
-                  <div class="sizes" aria-label="Preview at small sizes">
+                  <div class="sizes" aria-label="${t("stage.sizes")}">
                     ${[16, 24, 32, 48, 64].map(s => `<figure><div style="width:${s}px;height:${s}px">${imgTag(x, "")}</div><figcaption>${s}px</figcaption></figure>`).join("")}
                   </div>
                 </div>
@@ -456,19 +697,19 @@
                     <div class="code-row">
                       <span>${icon(ic)}${label}</span>
                       <code title="${esc(val)}">${esc(val)}</code>
-                      <button class="icon-btn copy" type="button" data-copy="${esc(val)}" aria-label="Copy ${label}">${icon("copy")}</button>
+                      <button class="icon-btn copy" type="button" data-copy="${esc(val)}" aria-label="${t("code.copy")} ${label}">${icon("copy")}</button>
                     </div>`).join("")}
                 </div>
                 <div class="code-actions">
-                  <button class="btn btn-ghost" type="button" id="copySvg">${icon("copy")}Copy SVG code</button>
-                  <a class="btn btn-ghost" href="${esc(x.svg)}" target="_blank" rel="noopener">${icon("link")}Open SVG file</a>
+                  <button class="btn btn-ghost" type="button" id="copySvg">${icon("copy")}${t("code.copySvg")}</button>
+                  <a class="btn btn-ghost" href="${esc(x.svg)}" target="_blank" rel="noopener">${icon("link")}${t("code.open")}</a>
                 </div>
-                <p class="note">Icons come from the open-source Iconoir project (MIT). Check the license before commercial use.</p>
+                <p class="note">${t("code.note")}</p>
               </div>
 
               <div class="panel" data-panel="related" role="tabpanel" hidden>
-                ${shownRelated.length ? `<div class="grid">${shownRelated.map(y => card(y, false)).join("")}</div>` : `<div class="empty">No other icons in this category.</div>`}
-                ${related.length > shownRelated.length ? `<div class="more"><a class="btn btn-ghost" href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">See all ${n(related.length + 1)} icons in this category</a></div>` : ""}
+                ${shownRelated.length ? `<div class="grid">${shownRelated.map(y => card(y, false)).join("")}</div>` : `<div class="empty">${t("rel.none")}</div>`}
+                ${related.length > shownRelated.length ? `<div class="more"><a class="btn btn-ghost" href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${t("rel.all", nf(related.length + 1))}</a></div>` : ""}
               </div>
             </div>
           </div>
@@ -478,20 +719,20 @@
 
     $("#convBtn").addEventListener("click", () => convert(x, $("#fmt").value, +$("#fmtSize").value));
     $("#copySvg").addEventListener("click", async e => {
-      try { copyText(await (await fetch(x.svg)).text(), e.currentTarget, "SVG code copied"); }
-      catch { toast("Copy failed"); }
+      try { copyText(await (await fetch(x.svg)).text(), e.currentTarget, t("toast.svgCopied")); }
+      catch { toast(t("toast.copyFail")); }
     });
   }
 
   function notFound() {
     view = "404";
-    document.title = "Not found | Global Icon Kit";
+    document.title = t("doc.404");
     app.innerHTML = `
       <div class="wrap nf">
         <b>404</b>
-        <h1 tabindex="-1">This icon was not found</h1>
-        <p>The address may be wrong, or the icon may have moved.</p>
-        <a class="btn" href="#/">${icon("grid")}Back to the gallery</a>
+        <h1 tabindex="-1">${t("nf.title")}</h1>
+        <p>${t("nf.text")}</p>
+        <a class="btn" href="#/">${icon("grid")}${t("nf.back")}</a>
       </div>`;
   }
 
@@ -528,9 +769,9 @@
       a.href = URL.createObjectURL(blob); a.download = `${x.slug}-${x.variant}-${size}.${fmt}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast(`${fmt.toUpperCase()} file at ${n(size)}px is ready`);
+      toast(t("conv.ok", fmt.toUpperCase(), nf(size)));
     } catch (e) {
-      toast("Conversion failed — use the direct SVG/PNG download instead");
+      toast(t("conv.fail"));
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -545,7 +786,7 @@
     clearTimeout(toastT);
     toastT = setTimeout(() => t.classList.remove("show"), 2200);
   }
-  async function copyText(text, btn, msg = "Copied") {
+  async function copyText(text, btn, msg = t("toast.copied")) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -583,10 +824,10 @@
       ? sgItems.map((x, i) => `
           <div class="sg-item" role="option" id="sg-${i}" data-i="${i}">
             <span class="sg-thumb">${imgTag(x, "", false)}</span>
-            <span><div class="sg-name">${esc(x.name)}</div><div class="sg-cat">${esc(x.categoryEn)}</div></span>
+            <span><div class="sg-name">${esc(x.name)}</div><div class="sg-cat">${esc(lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn)}</div></span>
           </div>`).join("") +
-        `<div class="sg-all" role="option" id="sg-all" data-i="all">${icon("search")}Show all ${n(total)} results for “${esc(q)}”</div>`
-      : `<div class="sg-empty">No results for “${esc(q)}”.</div>`;
+        `<div class="sg-all" role="option" id="sg-all" data-i="all">${icon("search")}${t("sg.all", nf(total), esc(q))}</div>`
+      : `<div class="sg-empty">${t("sg.empty", esc(q))}</div>`;
     sugg.hidden = false;
     hq.setAttribute("aria-expanded", "true");
   }
@@ -705,6 +946,11 @@
     if (e.target.id === "sort") setFilter({ sort: e.target.value });
   });
 
+  document.addEventListener("click", e => {
+    const lb = e.target.closest(".lang-btn");
+    if (lb && lb.dataset.lang !== lang) setLang(lb.dataset.lang);
+  });
+
   function setTiles(mode) {
     document.body.dataset.tiles = mode;
     try { localStorage.setItem(TILE_KEY, mode); } catch { /* ignore */ }
@@ -757,8 +1003,9 @@
     const h = app.querySelector("h1");
     if (h) h.focus({ preventScroll: true });
   }
-  function route() {
-    const h = location.hash || "#/";
+  function route(keepScroll) {
+    const h = location.hash || "#/"
+    if (keepScroll) { home(); return; }
     closeMenus(); hideSuggest(); setDrawer(false);
 
     const m = h.match(/^#\/icon\/([^?]+)/);
@@ -798,18 +1045,19 @@
       focusMain();
     }
   }
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => route(false));
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
   /* ---------- data ---------- */
   function buildMenus() {
-    const catLink = c => `<a href="#/?cat=${encodeURIComponent(c.key)}"><span>${esc(c.en)}</span><em>${n(c.icons)}</em></a>`;
+    const catName = c => lang === "fa" ? (c.fa || c.en) : c.en;
+    const catLink = c => `<a href="#/?cat=${encodeURIComponent(c.key)}"><span>${esc(catName(c))}</span><em>${nf(c.icons)}</em></a>`;
     $("#catMenu").innerHTML = cats.map(catLink).join("");
     $("#drawerCats").innerHTML = cats.map(catLink).join("");
-    $("#ftCats").innerHTML = cats.slice(0, 6).map(c => `<li><a href="#/?cat=${encodeURIComponent(c.key)}"> ${esc(c.en)} <em>(${n(c.icons)})</em></a></li>`).join("");
+    $("#ftCats").innerHTML = cats.slice(0, 6).map(c => `<li><a href="#/?cat=${encodeURIComponent(c.key)}">${esc(catName(c))} <em>(${nf(c.icons)})</em></a></li>`).join("");
     const year = new Intl.DateTimeFormat("en-US", { year: "numeric" }).format(new Date());
-    $("#meta").textContent = `${n(stats.files)} files · ${n(stats.icons)} icons · ${year}`;
-    $("#ghCount").textContent = n(stats.files);
+    $("#meta").textContent = t("meta.line", nf(stats.files), nf(stats.icons), year);
+    $("#ghCount").textContent = nf(stats.files);
   }
 
   fetch("data/icons.json")
@@ -817,6 +1065,7 @@
     .then(json => {
       data = json;
       for (const x of data) {
+        x.categoryFa = CAT_FA[x.category] || x.categoryEn;
         x._n = norm(x.name);
         x._slug = norm(x.slug);
         x._c = norm(x.categoryEn);
@@ -830,14 +1079,19 @@
         const c = m.get(x.category);
         c.total++; c._slugs.add(x.slug);
       }
-      cats = [...m.values()].map(c => ({ key: c.key, en: c.en, total: c.total, icons: c._slugs.size }));
+      cats = [...m.values()].map(c => ({ key: c.key, en: c.en, fa: CAT_FA[c.key] || c.en, total: c.total, icons: c._slugs.size }));
       cats.sort((a, b) => b.icons - a.icons || a.en.localeCompare(b.en, "en"));
       catOrder = new Map(cats.map((c, i) => [c.key, i]));
       stats = {
         files: data.length,
         icons: new Set(data.map(x => x.slug)).size,
+        packs: new Set(data.map(x => x.variant)).size,
         cats: cats.length
       };
+      document.body.dataset.ready = "1";
+      applyI18n();
+      syncMeta();
+      document.querySelectorAll(".lang-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
       buildMenus();
       route();
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -845,7 +1099,7 @@
       }
     })
     .catch(() => {
-      app.innerHTML = `<div class="wrap nf" role="alert"><b>!</b><h1>Failed to load data</h1><p>Check your connection and try again.</p><button class="btn" id="retry" type="button">Retry</button></div>`;
+      app.innerHTML = `<div class="wrap nf" role="alert"><b>!</b><h1>${t("load.fail")}</h1><p>${t("load.failText")}</p><button class="btn" id="retry" type="button">${t("load.retry")}</button></div>`;
       $("#retry").addEventListener("click", () => location.reload());
     });
 })();

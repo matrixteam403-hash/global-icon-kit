@@ -1,13 +1,13 @@
 {
   "name": "Global Icon Kit",
   "short_name": "Icon Kit",
-  "description": "Open-source icons in two complete packs (Regular and Solid), SVG and PNG",
+  "description": "کیت آیکون جهانی: آیکون‌های متن‌باز در دو پک کامل (Regular و Solid) به شکل SVG و PNG | Global Icon Kit: open-source icons in two complete packs, SVG and PNG",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "lang": "en",
-  "dir": "ltr",
-  "background_color": "#111214",
-  "theme_color": "#111214",
+  "lang": "fa",
+  "dir": "rtl",
+  "background_color": "#101113",
+  "theme_color": "#101113",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
