@@ -46,9 +46,13 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   out with a short stagger on its sections.
 - **Responsive.** 320 px to 2560 px with no horizontal overflow, in both
   RTL and LTR, and at 200% zoom. On phones the category row shows 6 chips with
-  an "All categories" toggle.
+  an "All categories" toggle, and the sort select shrinks to fit the row.
 - **PWA.** Installable via `manifest.webmanifest`; `sw.js` caches the shell for
   offline use and removes old caches on activate.
+- **Sticky header and sidebar.** The header stays on top while you scroll. On a
+  tall icon page the download column stays in view too. The page clips
+  sideways overflow without breaking either one, and the Newest sort keeps a
+  position map, so its compares stay fast.
 
 ## Structure
 

@@ -18,7 +18,8 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const app = $("#app");
   /* "arrow down" -> "ArrowDown", for React component names */
-  const pascal = s => String(s).split(/[^a-zA-Z0-9]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join("") || "Icon";
+  /* a digit cannot start a JS identifier: "360 view" -> "I360View" */
+  const pascal = s => { const p = String(s).split(/[^a-zA-Z0-9]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(""); return !p ? "Icon" : /^\d/.test(p) ? "I" + p : p; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const n = v => Number(v).toLocaleString("en-US");
   const icon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -336,6 +337,7 @@
   /* ---------- state ---------- */
   let data = [];
   let byId = new Map();
+  let dataRank = new Map();  // position in data/icons.json, for the Newest sort
   let cats = [];            // [{ key, en, total, icons }] sorted by size
   let catOrder = new Map();
   let stats = {};
@@ -447,8 +449,9 @@
     const byName = (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" });
     if (kind === "az") return (a, b) => byName(a[0], b[0]) || (a[0].variant < b[0].variant ? -1 : 1);
     if (kind === "za") return (a, b) => byName(b[0], a[0]) || (a[0].variant < b[0].variant ? -1 : 1);
-    // "newest": later in the data file first; the file is the catalogue order
-    if (kind === "new") return (a, b) => data.indexOf(b[0]) - data.indexOf(a[0]);
+    // "newest": later in the data file first; the file is the catalogue order.
+    // The rank map keeps each compare a map lookup, not a scan of 1,671 icons.
+    if (kind === "new") return (a, b) => dataRank.get(b[0]) - dataRank.get(a[0]);
     return (a, b) =>
       (scored ? b[1] - a[1] : 0) ||
       catOrder.get(a[0].category) - catOrder.get(b[0].category) ||
@@ -1355,6 +1358,7 @@
         x._s = skel(x.name);
       }
       byId = new Map(data.map(x => [x.id, x]));
+      dataRank = new Map(data.map((x, i) => [x, i]));
       const m = new Map();
       for (const x of data) {
         if (!m.has(x.category)) m.set(x.category, { key: x.category, en: x.categoryEn, total: 0, icons: 0, _slugs: new Set() });
