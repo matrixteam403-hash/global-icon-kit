@@ -166,7 +166,7 @@
     "pack.regular": "Regular", "pack.solid": "Solid", "pack.all": "همه",
     "tiles.group": "پس‌زمینهٔ کاشی", "tiles.auto": "پس‌زمینهٔ خودکار برای هر آیکون", "tiles.dark": "پس‌زمینهٔ تیره", "tiles.light": "پس‌زمینهٔ روشن",
     "tiles.auto.s": "خودکار", "tiles.dark.s": "تیره", "tiles.light.s": "روشن",
-    "sort.label": "مرتب‌سازی", "sort.default": "مرتب‌سازی: پیش‌فرض", "sort.az": "نام: الف تا ی (A–Z)", "sort.za": "نام: ی تا الف (Z–A)",
+    "sort.label": "مرتب‌سازی", "sort.default": "مرتب‌سازی: پیش‌فرض", "sort.az": "نام: الف تا ی (A–Z)", "sort.za": "نام: ی تا الف (Z–A)", "sort.new": "جدیدترین",
     "empty.title": "موردی پیدا نشد", "empty.pack": (pack, cat) => `در پک ${pack} آیکونی در دستهٔ ${cat} نیست.`, "empty.text": "عبارت جستجو را عوض کن یا فیلترها را پاک کن.", "empty.clear": "پاک کردن فیلترها",
     "more.show": "نمایش بیشتر", "more.count": (a, b) => `${a} از ${b} آیکون`, "more.btn": k => `نمایش ${k} آیکون بیشتر`,
     "band.title": "کل مجموعه را یک‌جا بگیر",
@@ -205,7 +205,7 @@
     "gal.random": "Random icon", "gal.cats": "Categories", "gal.all": "All", "gal.pack": "Pack", "pack.all": "All",
     "tiles.group": "Tile background", "tiles.auto": "Automatic background for each icon", "tiles.dark": "Dark background", "tiles.light": "Light background",
     "tiles.auto.s": "Auto", "tiles.dark.s": "Dark", "tiles.light.s": "Light",
-    "sort.label": "Sort", "sort.default": "Sort: default", "sort.az": "Name: A to Z", "sort.za": "Name: Z to A",
+    "sort.label": "Sort", "sort.default": "Sort: default", "sort.az": "Name: A to Z", "sort.za": "Name: Z to A", "sort.new": "Newest",
     "empty.title": "No matches found", "empty.pack": (pack, cat) => `No ${pack} icon in the ${cat} category.`, "empty.text": "Try a different search term or clear the filters.", "empty.clear": "Clear filters",
     "more.show": "Show more", "more.count": (a, b) => `${a} of ${b} icons`, "more.btn": k => `Show ${k} more icons`,
     "band.title": "Get the whole collection at once",
@@ -403,6 +403,8 @@
     const byName = (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" });
     if (kind === "az") return (a, b) => byName(a[0], b[0]) || (a[0].variant < b[0].variant ? -1 : 1);
     if (kind === "za") return (a, b) => byName(b[0], a[0]) || (a[0].variant < b[0].variant ? -1 : 1);
+    // "newest": later in the data file first; the file is the catalogue order
+    if (kind === "new") return (a, b) => data.indexOf(b[0]) - data.indexOf(a[0]);
     return (a, b) =>
       (scored ? b[1] - a[1] : 0) ||
       catOrder.get(a[0].category) - catOrder.get(b[0].category) ||
@@ -443,8 +445,8 @@
     const v = params.get("v");
     state.v = ["all", "regular", "solid"].includes(v) ? v : DEFAULTS.v;
     const so = params.get("sort");
-    state.sort = ["default", "az", "za"].includes(so) ? so : "default";
-    return { badCat: !!c && !catOrder.has(c), badV: !!v && !["all", "regular", "solid"].includes(v), badSort: !!so && !["default", "az", "za"].includes(so) };
+    state.sort = ["default", "az", "za", "new"].includes(so) ? so : "default";
+    return { badCat: !!c && !catOrder.has(c), badV: !!v && !["all", "regular", "solid"].includes(v), badSort: !!so && !["default", "az", "za", "new"].includes(so) };
   }
   function syncUrl() {
     const h = buildHash();
@@ -534,6 +536,7 @@
                 <option value="default">${t("sort.default")}</option>
                 <option value="az">${t("sort.az")}</option>
                 <option value="za">${t("sort.za")}</option>
+                <option value="new">${t("sort.new")}</option>
               </select>
             </div>
           </div>
@@ -616,7 +619,7 @@
         </div>
         <div class="card-meta">
           <div class="card-name">${esc(x.name)}</div>
-          <div class="card-cat">${esc(cat)}${showVariant ? ` · <span class="v">${variantLabel(x)}</span>` : ""}</div>
+          <div class="card-cat">${esc(cat)}${showVariant ? ` · <span class="v ${x.variant}">${variantLabel(x)}</span>` : ""}</div>
         </div>
       </article>`;
   }
