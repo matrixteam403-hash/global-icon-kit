@@ -180,11 +180,14 @@ button{cursor:pointer}
 /* ---------- promo banner ---------- */
 .promo{position:relative;isolation:isolate;border-radius:20px;margin:30px 0 0;min-height:360px;display:flex;align-items:center}
 .promo-bg{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;
-  background:
+      background:
     radial-gradient(90% 120% at 100% 0%,rgba(248,113,113,.55),transparent 55%),
     radial-gradient(70% 90% at 0% 100%,rgba(0,0,0,.55),transparent 60%),
     linear-gradient(110deg,#1c0507 0%,#4c0d12 35%,#9f1220 70%,#ef4444 100%);
+  background-size:100% 100%,100% 100%,220% 100%;background-position:0 0,0 0,0% 50%;
+  animation:drift 16s ease-in-out infinite alternate;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+@keyframes drift{to{background-position:0 0,0 0,100% 50%}}
 .promo-bg::before{content:"";position:absolute;inset:0;opacity:.55;
   background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
   background-size:34px 34px;
@@ -286,7 +289,7 @@ button{cursor:pointer}
 
 /* ---------- grid + cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px}
-.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;min-width:0;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s,background .3s;animation:rise .45s var(--ease) both}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;min-width:0;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s,background .3s;animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0)*22ms)}
 .card:hover,.card:focus-within{transform:translateY(-4px);border-color:var(--accent-line);background:#1b1c21;box-shadow:0 18px 36px -16px rgba(0,0,0,.8),0 0 0 1px rgba(239,68,68,.12)}
 .card-link{position:absolute;inset:0;z-index:1;border-radius:inherit}
 .card-link:focus-visible{outline-offset:-2px;border-radius:16px}
@@ -294,7 +297,7 @@ button{cursor:pointer}
   background:radial-gradient(75% 75% at 50% 45%,var(--glow,rgba(255,255,255,.035)),transparent 72%),var(--tile);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .tile img{width:100%;height:100%;object-fit:contain;transition:transform .45s var(--ease),filter .3s}
-.card:hover .tile img{transform:scale(1.07)}
+.card:hover .tile img,.card:focus-within .tile img{transform:scale(1.08) rotate(-2deg)}
 .tile.ld::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);background-size:220% 100%;animation:shimmer 1.3s linear infinite}
 .ph{width:100%;height:100%;display:grid;place-items:center;font-size:40px;font-weight:300;color:var(--accent-lo)}
 /* monochrome icons render black (currentColor); invert to white on dark surfaces */
@@ -341,7 +344,7 @@ body[data-tiles="light"] .tile img{filter:none}
 .product{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:start}
 .side{display:flex;flex-direction:column;gap:12px}
 @media (min-width:901px) and (min-height:860px){.side{position:sticky;top:calc(var(--hd) + 20px)}}
-.cover{position:relative;aspect-ratio:1/1;border-radius:16px;padding:18%;animation:fade .6s both}
+.cover{position:relative;aspect-ratio:1/1;border-radius:16px;padding:18%;animation:popIn .55s var(--ease) both}
 .cover img{animation:rise .7s .05s var(--ease) both}
 .ribbon{position:absolute;top:22px;left:-38px;z-index:2;width:150px;padding:5px 0;text-align:center;transform:rotate(-45deg);background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:900;letter-spacing:.06em;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
 .side-actions{display:flex;flex-direction:column;gap:10px}
@@ -426,6 +429,11 @@ body[data-tiles="light"] .tile img{filter:none}
 .fab[hidden]{display:grid;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px);transition:opacity .25s,transform .25s var(--ease),visibility 0s linear .25s}
 .toast{position:fixed;left:50%;bottom:26px;z-index:60;transform:translate(-50%,24px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;background:#1f2025;border:1px solid var(--line-2);box-shadow:var(--shadow);font-size:13.5px;font-weight:700;transition:opacity .25s,transform .3s var(--ease)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* language swap: a quick fade over the new content */
+.lang-swap{animation:fade .3s ease both}
+/* the stage gets a visible ring when it takes focus after a background change */
+.stage:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .toast svg{width:18px;height:18px;color:var(--accent-hi)}
 
 /* ---------- skeleton ---------- */
@@ -447,6 +455,7 @@ body[data-tiles="light"] .tile img{filter:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){

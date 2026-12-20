@@ -1,47 +1,99 @@
 # Global Icon Kit
 
-English, red-themed sibling of [iran-logo-kit](https://github.com/matrixteam403-hash/iran-logo-kit) — the same layout and features, but containing **1,671 open-source icons** from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT) instead of brand logos.
+A free, open-source icon gallery with **1,671 icons** in two complete packs,
+**Regular** and **Solid**. Every icon is a scalable **SVG** with a transparent
+**PNG** export. The site is bilingual (**Persian / English**), works offline and
+needs no build step.
+
+Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 
 **Live:** https://matrixteam.cv/global-icon-kit/
 
-## Design
-- Charcoal dark theme with this project's own **red accent** (`#ef4444` / `#f87171`), local Vazirmatn font (no external CDN)
-- **Bilingual UI**: Persian (RTL) by default, with a FA/EN switch that also updates `lang`/`dir`, the page title, meta description and Open Graph/Twitter tags. No Persian text is left when English is active.
-- Hero with title, intro, call-to-action buttons and stat boxes computed from `data/icons.json` (files, unique icons, packs, categories, formats), an amber notice box and a short how-to-use guide
-- Store-style layout: sticky search header, category scroller, tabs, rounded cards, spec column
-- **Two separate, complete icon packs** selectable via tabs: **Regular** (1,383) and **Solid** (288) — plus an "All" view
-- Sticky header with live search and suggestions; `/` focuses search, Persian search also matches English icon names (e.g. «فلش» finds arrows, «جست» finds search icons), and Arabic ي/ك, diacritics, ZWNJ and Persian digits are normalized
-- Categories mega-menu (46 categories) with counters, mobile drawer, back-to-top button
-- Gallery: category filter with counters, pack tabs, sort, quick SVG/PNG download on every card
-- Tile backgrounds: **Auto**, **Dark** (icons inverted to white) or **Light** (icons stay black)
-- Icon page: cover, SVG/PNG downloads, spec table (file sizes, other-pack twin), in-browser conversion to PNG/WebP/JPG up to 4096px, preview on several backgrounds and at 16–64px, ready-made HTML/Markdown/CSS snippets with copy buttons, related icons
-- Filters are stored in the URL (shareable) and "back" returns you to the same gallery spot; broken filter links are cleaned up, and category counters follow the search while staying usable for switching categories
-- Fully responsive (320px → 1440px, no horizontal overflow), keyboard-friendly (`/` for search, ← → for previous/next icon), visible focus rings, ARIA labels and `prefers-reduced-motion` support
-- Empty state with a "clear filters" button
-- PWA: offline caching via `sw.js` (versioned cache, old caches are removed on activate), installable via `manifest.webmanifest`
+## Features
+
+- **Bilingual UI, Persian first.** FA/EN switch that also updates `lang`/`dir`,
+  the page title, meta description and Open Graph tags. Persian (RTL) is the
+  default; English is LTR.
+- **Search that understands Persian.** Matches icon names, tags, categories
+  (FA or EN) and about 190 Persian synonyms, so «فلش» finds arrows and
+  «وای فای» finds wifi. Arabic ي/ك, diacritics, ZWNJ and Persian digits are
+  normalized, and English typos still match by consonant skeleton.
+- **Filters with shareable URLs.** Category, pack and sort live in the address
+  (`#/?q=…&cat=…&v=…&sort=…`). Broken filter links are cleaned up. "Back"
+  returns to the same gallery position.
+- **Two packs.** Regular (1,383) and Solid (288) plus an "All" view.
+- **Gallery.** 46 categories with counters, sort A–Z/Z–A, quick SVG/PNG
+  download on every card, "show more" in pages of 60.
+- **Icon page.** Cover, downloads, spec table (file sizes, other-pack twin),
+  in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, preview on four
+  backgrounds and at 16–64 px, HTML/Markdown/CSS snippets with copy buttons,
+  related icons, previous/next with ← → keys.
+- **Tile backgrounds.** Auto, dark (icons inverted to white) or light.
+- **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys in the
+  tab list), ARIA roles and labels, visible focus rings, skip link, and
+  `prefers-reduced-motion` turns every animation off.
+- **Responsive.** 320 px to wide desktop with no horizontal overflow, in both
+  RTL and LTR.
+- **PWA.** Installable via `manifest.webmanifest`; `sw.js` caches the shell for
+  offline use and removes old caches on activate.
 
 ## Structure
-- `index.html` — page structure and icon sprite (SVG)
-- `styles.css` — styles (charcoal dark + red, RTL/LTR aware)
-- `app.js` — application logic (vanilla JS, no dependencies)
-- `sw.js` / `manifest.webmanifest` — offline support / installability
-- `data/icons.json` — gallery index (`id`, `name`, `slug`, `category`, `categoryEn`, `variant`, `svg`, `png`, `tags`, `svgSize`, `pngSize`)
-- `icons/svg/` and `icons/png/` — the files (regular/ + solid/)
-- `download/global-icon-kit-all-formats.zip` — full package (SVG + PNG 512px + list.csv + LICENSE)
-- `fonts/` — Vazirmatn variable font and its license (SIL OFL 1.1)
-- `tools/build_icons.py` — build script that generates everything above from an Iconoir checkout
-- `og-image.png` — social share image
-- `.nojekyll` — disables Jekyll on GitHub Pages
 
-## Rebuild / add icons
-1. Clone https://github.com/iconoir-icons/iconoir somewhere.
-2. Run: `python3 tools/build_icons.py --source /path/to/iconoir` (requires `pip install cairosvg`).
-   The script copies SVGs, renders transparent 512px PNGs, writes `data/icons.json` and packs the download ZIP.
+| Path | What it is |
+| --- | --- |
+| `index.html` | Page shell, header, footer, inline SVG icon sprite |
+| `styles.css` | All styles (dark charcoal theme with a red accent) |
+| `app.js` | Application logic, i18n, search, router (vanilla JS) |
+| `sw.js` | Service worker: offline cache |
+| `manifest.webmanifest` | PWA manifest |
+| `data/icons.json` | Gallery index: `id`, `name`, `slug`, `category`, `categoryEn`, `variant`, `svg`, `png`, `tags`, `svgSize`, `pngSize` |
+| `icons/svg/`, `icons/png/` | Icon files, under `regular/` and `solid/` |
+| `download/global-icon-kit-all-formats.zip` | Full package: SVG + PNG 512 px + `list.csv` + LICENSE |
+| `fonts/` | Vazirmatn variable font and its license (SIL OFL 1.1) |
+| `tools/build_icons.py` | Build script that regenerates everything from an Iconoir checkout |
+| `og-image.png` | Social share image |
+| `.nojekyll` | Disables Jekyll on GitHub Pages |
 
-## Publish on GitHub Pages
-1. Create a new repository (e.g. `global-icon-kit`).
-2. Push this folder.
-3. Settings → Pages → Deploy from branch `main` / root.
+## Commands
+
+There is no build step. Everything is static.
+
+```bash
+# run locally
+python3 -m http.server 3000        # then open http://localhost:3000
+
+# syntax check
+node --check app.js
+node --check sw.js
+
+# rebuild icons, data and ZIP from an Iconoir checkout
+pip install cairosvg
+python3 tools/build_icons.py --source /path/to/iconoir
+```
+
+## Publish (GitHub Pages)
+
+1. Push the repository to GitHub.
+2. Settings → Pages → Deploy from branch `main`, folder `/` (root).
+3. The custom domain `matrixteam.cv` is set in the Pages settings; the site
+  lives at `/global-icon-kit/`.
+
+## Troubleshooting
+
+- **Icons do not show.** Open the page through a web server (see Commands).
+  `icons.json` is loaded with `fetch`, which some browsers block on `file://`.
+- **Old version after an update.** The service worker serves cached files
+  first for pages. Reload once, or clear site data. Bump `CACHE` in `sw.js`
+  to force a full refresh for every visitor.
+- **Persian search finds nothing.** Try the English word or a shorter
+  prefix. A synonym must exist in `SYNONYMS` in `app.js`.
+- **The page is in the wrong language.** Add `?lang=fa` or `?lang=en` to the
+  URL, or use the FA/EN switch. The choice is saved in `localStorage`.
+- **The ZIP download is slow.** It is about 16 MB.
+- **A download link 404s.** Check that `icons/` and `download/` were pushed
+  with the repository (not ignored by `.gitignore`).
 
 ## License
-Site code: MIT. Icons: Iconoir project, MIT License — https://github.com/iconoir-icons/iconoir/blob/main/LICENSE
+
+Site code: MIT. Icons: Iconoir project, MIT License —
+https://github.com/iconoir-icons/iconoir/blob/main/LICENSE
