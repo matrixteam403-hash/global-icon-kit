@@ -30,10 +30,12 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   related icons, previous/next with ← → keys.
 - **Tile backgrounds.** Auto, dark (icons inverted to white) or light.
 - **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys in the
-  tab list), ARIA roles and labels, visible focus rings, skip link, and
+  tab list, `Esc` closes menus and the drawer, `Tab` stays inside the open
+  drawer), ARIA roles and labels, visible focus rings, skip link, and
   `prefers-reduced-motion` turns every animation off.
-- **Responsive.** 320 px to wide desktop with no horizontal overflow, in both
-  RTL and LTR.
+- **Responsive.** 320 px to 2560 px with no horizontal overflow, in both
+  RTL and LTR, and at 200% zoom. On phones the category row shows 6 chips with
+  an "All categories" toggle.
 - **PWA.** Installable via `manifest.webmanifest`; `sw.js` caches the shell for
   offline use and removes old caches on activate.
 
@@ -65,6 +67,12 @@ python3 -m http.server 3000        # then open http://localhost:3000
 # syntax check
 node --check app.js
 node --check sw.js
+
+# list the icon files and their sizes (read only)
+find icons -name '*.svg' | wc -l
+
+# check the ZIP contents
+unzip -l download/global-icon-kit-all-formats.zip | tail -1
 
 # rebuild icons, data and ZIP from an Iconoir checkout
 pip install cairosvg

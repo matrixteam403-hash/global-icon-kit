@@ -165,7 +165,7 @@
     "tiles.group": "پس‌زمینهٔ کاشی", "tiles.auto": "پس‌زمینهٔ خودکار برای هر آیکون", "tiles.dark": "پس‌زمینهٔ تیره", "tiles.light": "پس‌زمینهٔ روشن",
     "tiles.auto.s": "خودکار", "tiles.dark.s": "تیره", "tiles.light.s": "روشن",
     "sort.label": "مرتب‌سازی", "sort.default": "مرتب‌سازی: پیش‌فرض", "sort.az": "نام: الف تا ی (A–Z)", "sort.za": "نام: ی تا الف (Z–A)",
-    "empty.title": "موردی پیدا نشد", "empty.text": "عبارت جستجو را عوض کن یا فیلترها را پاک کن.", "empty.clear": "پاک کردن فیلترها",
+    "empty.title": "موردی پیدا نشد", "empty.pack": (pack, cat) => `در پک ${pack} آیکونی در دستهٔ ${cat} نیست.`, "empty.text": "عبارت جستجو را عوض کن یا فیلترها را پاک کن.", "empty.clear": "پاک کردن فیلترها",
     "more.show": "نمایش بیشتر", "more.count": (a, b) => `${a} از ${b} آیکون`, "more.btn": k => `نمایش ${k} آیکون بیشتر`,
     "band.title": "کل مجموعه را یک‌جا بگیر",
     "band.text": "این ZIP شامل SVG، PNG (۵۱۲ پیکسل، پس‌زمینهٔ شفاف)، فهرست CSV و لایسنس است.",
@@ -204,7 +204,7 @@
     "tiles.group": "Tile background", "tiles.auto": "Automatic background for each icon", "tiles.dark": "Dark background", "tiles.light": "Light background",
     "tiles.auto.s": "Auto", "tiles.dark.s": "Dark", "tiles.light.s": "Light",
     "sort.label": "Sort", "sort.default": "Sort: default", "sort.az": "Name: A to Z", "sort.za": "Name: Z to A",
-    "empty.title": "No matches found", "empty.text": "Try a different search term or clear the filters.", "empty.clear": "Clear filters",
+    "empty.title": "No matches found", "empty.pack": (pack, cat) => `No ${pack} icon in the ${cat} category.`, "empty.text": "Try a different search term or clear the filters.", "empty.clear": "Clear filters",
     "more.show": "Show more", "more.count": (a, b) => `${a} of ${b} icons`, "more.btn": k => `Show ${k} more icons`,
     "band.title": "Get the whole collection at once",
     "band.text": "The ZIP includes SVG, PNG (512px, transparent background), a CSV index and the license.",
@@ -305,6 +305,7 @@
     set('meta[name="description"]', desc);
     set('meta[property="og:title"]', title);
     set('meta[property="og:description"]', desc);
+    set('meta[property="og:url"]', extra.url || location.origin + location.pathname);
     set('meta[property="og:locale"]', lang === "fa" ? "fa_IR" : "en_US");
     set('meta[property="og:locale:alternate"]', lang === "fa" ? "en_US" : "fa_IR");
     set('meta[name="twitter:title"]', title);
@@ -622,6 +623,7 @@
     const { list, counts, perCat, searchTotal } = compute();
     const grid = $("#grid");
     if (!grid) return;
+    const catObj = state.cat !== "all" ? cats.find(c => c.key === state.cat) : null;
     const part = list.slice(0, state.shown);
     grid.innerHTML = part.map((x, i) => card(x, state.v === "all").replace('class="card"', `class="card" style="--i:${i % 12}"`)).join("");
     settleImages(grid);
@@ -636,7 +638,6 @@
     });
     $('#cats .cat[data-cat="all"] em').textContent = nf(searchTotal);
 
-    const catObj = state.cat !== "all" ? cats.find(c => c.key === state.cat) : null;
     const catName = catObj ? (lang === "fa" ? (catObj.fa || catObj.en) : catObj.en) : "";
     const chips = [];
     if (state.q) chips.push(`<span class="fchip">${t("chip.search")}: “${esc(state.q)}” <button type="button" data-unset="q" aria-label="${t("chip.rmSearch")}">${icon("close")}</button></span>`);
@@ -644,7 +645,10 @@
     const packSuffix = state.v !== "all" ? ` · ${variantLabel({ variant: state.v })}` : "";
     $("#resbar").innerHTML = `<span><b>${nf(list.length)}</b> ${t("res.icons")}${packSuffix}</span>${chips.join("")}${chips.length > 1 ? `<button class="linkish" type="button" data-clear>${t("res.clear")}</button>` : ""}`;
 
+    // the pack can be empty for one category (e.g. a category with no solid icons)
+    const packEmpty = catObj && state.v !== "all" && !list.length && searchTotal;
     $("#empty").classList.toggle("hidden", list.length > 0);
+    if (packEmpty) $("#empty").querySelector("b").textContent = t("empty.pack", variantLabel({ variant: state.v }), catName);
     const more = $("#more");
     more.hidden = list.length <= state.shown;
     if (!more.hidden) {
@@ -1022,7 +1026,7 @@
     const catsToggle = t.closest("[data-cats-toggle]");
     if (catsToggle) { const open = $("#cats").classList.toggle("open"); catsToggle.setAttribute("aria-expanded", String(open)); catsToggle.textContent = dict(open ? "cats.less" : "cats.more"); return; }
     const catBtn = t.closest("#cats .cat");
-    if (catBtn) { setFilter({ cat: catBtn.dataset.cat }); catBtn.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); return; }
+    if (catBtn) { setFilter({ cat: catBtn.dataset.cat }); $("#cats .cat.on")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); return; }
     const tab = t.closest(".tabs .tab[data-v]");
     if (tab) { setFilter({ v: tab.dataset.v }); return; }
     const tileBtn = t.closest("[data-tiles]");
