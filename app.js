@@ -173,7 +173,7 @@
     "chip.search": "جستجو", "chip.rmSearch": "حذف جستجو", "chip.rmCat": "حذف فیلتر دسته‌بندی",
     "res.icons": "آیکون", "res.clear": "پاک کردن همه",
     "dl.svg": "دانلود SVG", "dl.png": "دانلود PNG", "dl.group": "دانلود آیکون",
-    "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.empty": q => `نتیجه‌ای برای «${q}» نیست.`,
+    "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.empty": "چیزی پیدا نشد. این‌ها را امتحان کن:",
     "ft.desc": "مجموعهٔ رایگان و متن‌باز آیکون‌ها در دو پک کامل — Regular و Solid — به شکل SVG مقیاس‌پذیر و خروجی PNG شفاف؛ برای طراحان، برنامه‌نویسان و سازندگان.",
     "ft.cats": "دسته‌بندی‌های محبوب", "ft.links": "پیوندهای سریع",
     "ft.zip": "دانلود همهٔ آیکون‌ها (ZIP)", "ft.github": "سورس در گیت‌هاب", "ft.lic": "لایسنس MIT", "ft.src": "منبع آیکون‌ها: Iconoir",
@@ -212,7 +212,7 @@
     "chip.search": "Search", "chip.rmSearch": "Remove search", "chip.rmCat": "Remove category filter",
     "res.icons": "icons", "res.clear": "Clear all",
     "dl.svg": "Download SVG", "dl.png": "Download PNG", "dl.group": "Download icon",
-    "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.empty": q => `No results for “${q}”.`,
+    "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.empty": "Nothing found. Try one of these:",
     "ft.desc": "A free, open-source collection of icons in two complete packs — Regular and Solid — as scalable SVG with transparent PNG exports; for designers, developers and makers.",
     "ft.cats": "Popular categories", "ft.links": "Quick links",
     "ft.zip": "Download all icons (ZIP)", "ft.github": "Source on GitHub", "ft.lic": "MIT License", "ft.src": "Icon source: Iconoir",
@@ -699,6 +699,7 @@
       ["link", t("code.svgLink"), svgUrl],
       ["link", t("code.pngLink"), pngUrl],
       ["code", "HTML", `<img src="${svgUrl}" alt="${x.name}" width="96" height="96">`],
+      ["code", "Symbol", `<svg width="96" height="96" aria-label="${x.name}"><use href="${svgUrl}#symbol"></use></svg>`],
       ["code", "Markdown", `![${x.name}](${svgUrl})`],
       ["code", "CSS", `background-image: url("${svgUrl}");`]
     ];
@@ -916,6 +917,17 @@
   let sgActive = -1;
   let sgT;
 
+  /* the example chips shown when a query has no match */
+  const SUGGEST_CHIPS = ["home", "arrow", "search", "heart", "user", "settings"];
+  /* wrap the matching part of a name in <mark>, on the normalised text so FA/EN both work */
+  function hl(text, q) {
+    const n = norm(q).trim();
+    if (!n) return esc(text);
+    const hay = norm(text);
+    const i = hay.indexOf(n);
+    if (i < 0) return esc(text);
+    return esc(text.slice(0, i)) + `<mark>${esc(text.slice(i, i + n.length))}</mark>` + esc(text.slice(i + n.length));
+  }
   function suggestions(q) {
     const pool = data.filter(x => x.variant === "regular");
     return search(pool, q).sort(sorter("default", true)).slice(0, 7).map(h => h[0]);
@@ -930,10 +942,11 @@
       ? sgItems.map((x, i) => `
           <div class="sg-item" role="option" id="sg-${i}" data-i="${i}">
             <span class="sg-thumb">${imgTag(x, "", false)}</span>
-            <span><div class="sg-name">${esc(x.name)}</div><div class="sg-cat">${esc(lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn)}</div></span>
+            <span><div class="sg-name">${hl(x.name, q)}</div><div class="sg-cat">${esc(lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn)}</div></span>
           </div>`).join("") +
         `<div class="sg-all" role="option" id="sg-all" data-i="all">${icon("search")}${t("sg.all", nf(total), esc(q))}</div>`
-      : `<div class="sg-empty">${t("sg.empty", esc(q))}</div>`;
+      : `<div class="sg-empty">${t("sg.empty")}</div>
+         <div class="sg-chips">${SUGGEST_CHIPS.map(s => `<button type="button" class="sg-chip" data-sq="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
     sugg.hidden = false;
     hq.setAttribute("aria-expanded", "true");
   }
@@ -978,6 +991,8 @@
   });
   sugg.addEventListener("mousedown", e => e.preventDefault()); // keep focus in the input
   sugg.addEventListener("click", e => {
+    const chip = e.target.closest("[data-sq]");
+    if (chip) { hq.value = chip.dataset.sq; showSuggest(); hq.focus(); return; }
     const o = e.target.closest("[data-i]");
     if (o) pickSuggestion(o.dataset.i);
   });

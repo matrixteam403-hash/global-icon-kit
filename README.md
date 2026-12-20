@@ -18,6 +18,9 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   (FA or EN) and about 190 Persian synonyms, so «فلش» finds arrows and
   «وای فای» finds wifi. Arabic ي/ك, diacritics, ZWNJ and Persian digits are
   normalized, and English typos still match by consonant skeleton.
+- **Search suggestions.** As you type, the header shows up to 7 matching
+  icons with the matched part of the name highlighted, plus a "show all"
+  row. With no match it shows example queries as chips that fill the box.
 - **Filters with shareable URLs.** Category, pack and sort live in the address
   (`#/?q=…&cat=…&v=…&sort=…`). Broken filter links are cleaned up. "Back"
   returns to the same gallery position.
@@ -26,13 +29,15 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   download on every card, "show more" in pages of 60.
 - **Icon page.** Cover, downloads, spec table (file sizes, other-pack twin),
   in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, preview on four
-  backgrounds and at 16–64 px, HTML/Markdown/CSS snippets with copy buttons,
+  backgrounds and at 16–64 px, HTML/Symbol/Markdown/CSS snippets with copy
+  buttons,
   related icons, previous/next with ← → keys.
 - **Tile backgrounds.** Auto, dark (icons inverted to white) or light.
 - **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys in the
   tab list, `Esc` closes menus and the drawer, `Tab` stays inside the open
   drawer), ARIA roles and labels, visible focus rings, skip link, and
-  `prefers-reduced-motion` turns every animation off.
+  `prefers-reduced-motion` turns every animation off. Tiles fade in on load and
+  each page gets a short entrance animation.
 - **Responsive.** 320 px to 2560 px with no horizontal overflow, in both
   RTL and LTR, and at 200% zoom. On phones the category row shows 6 chips with
   an "All categories" toggle.
