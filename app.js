@@ -83,6 +83,7 @@
     "دید": "eye", "نشان": "bookmark", "بوکمارک": "bookmark", "برچسب": "tag",
     "مکان": "location", "نقشه": "map", "موقعیت": "location", "جهان": "globe", "کره": "globe",
     "وب": "globe", "مرورگر": "browser", "پنجره": "window", "مانیتور": "monitor", "نمایشگر": "display",
+    "چپ": "left", "راست": "right", "بالا": "up", "پایین": "down", "قبلی": "prev", "بعدی": "next", "اول": "first", "آخر": "last",
     "رایانه": "computer", "کامپیوتر": "computer", "لپ‌تاپ": "laptop", "کیبورد": "keyboard", "صفحه‌کلید": "keyboard",
     "موس": "mouse", "چاپگر": "printer", "چاپ": "print", "باتری": "battery", "شارژ": "charging",
     "وای‌فای": "wifi", "اینترنت": "internet", "شبکه": "network", "ابر": "cloud", "سرور": "server",
@@ -169,7 +170,7 @@
     "band.btn": "دانلود ZIP (حدود ۱۶ مگابایت)",
     "chip.search": "جستجو", "chip.rmSearch": "حذف جستجو", "chip.rmCat": "حذف فیلتر دسته‌بندی",
     "res.icons": "آیکون", "res.clear": "پاک کردن همه",
-    "dl.svg": "دانلود SVG", "dl.png": "دانلود PNG",
+    "dl.svg": "دانلود SVG", "dl.png": "دانلود PNG", "dl.group": "دانلود آیکون",
     "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.empty": q => `نتیجه‌ای برای «${q}» نیست.`,
     "ft.desc": "مجموعهٔ رایگان و متن‌باز آیکون‌ها در دو پک کامل — Regular و Solid — به شکل SVG مقیاس‌پذیر و خروجی PNG شفاف؛ برای طراحان، برنامه‌نویسان و سازندگان.",
     "ft.cats": "دسته‌بندی‌های محبوب", "ft.links": "پیوندهای سریع",
@@ -207,7 +208,7 @@
     "band.btn": "Download ZIP (about 16 MB)",
     "chip.search": "Search", "chip.rmSearch": "Remove search", "chip.rmCat": "Remove category filter",
     "res.icons": "icons", "res.clear": "Clear all",
-    "dl.svg": "Download SVG", "dl.png": "Download PNG",
+    "dl.svg": "Download SVG", "dl.png": "Download PNG", "dl.group": "Download icon",
     "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.empty": q => `No results for “${q}”.`,
     "ft.desc": "A free, open-source collection of icons in two complete packs — Regular and Solid — as scalable SVG with transparent PNG exports; for designers, developers and makers.",
     "ft.cats": "Popular categories", "ft.links": "Quick links",
@@ -269,6 +270,7 @@
       }
     });
   }
+  const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function setLang(l, { save = true } = {}) {
     lang = l === "en" ? "en" : "fa";
     document.documentElement.lang = lang;
@@ -283,6 +285,12 @@
     const y = window.scrollY;
     home();
     window.scrollTo({ top: y });
+    // a soft fade so the whole page swapping language does not flash
+    if (!reduceMotion()) {
+      app.classList.remove("lang-swap");
+      void app.offsetWidth;
+      app.classList.add("lang-swap");
+    }
   }
 
   /* keeps the page title, description and Open Graph tags in step with the language */
@@ -342,7 +350,11 @@
     for (const k of Object.keys(SYNONYMS)) if (toks.length > 1 && norm(k) === joined) out.push(SYNONYMS[k]);
     for (const t of toks) {
       const key = Object.keys(SYNONYMS).find(k => norm(k) === t);
-      const s = SYNONYMS[t] || (key && SYNONYMS[key]) || (t.length >= 3 && Object.keys(SYNONYMS).find(k => norm(k).startsWith(t)));
+      // prefix match only for a single word of 4+ letters, so «وای فای» does not
+      // turn «فاي» into «فایل» and «فلش» does not match «لشگر» (norm drops «ف»)
+      const exactK = Object.keys(SYNONYMS).find(k => norm(k) === t);
+      const pre = toks.length === 1 && t.length >= 4 && !exactK && Object.keys(SYNONYMS).find(k => norm(k).startsWith(t));
+      const s = SYNONYMS[t] || (key && SYNONYMS[key]) || (pre && SYNONYMS[pre]);
       if (s) out.push(typeof s === "string" ? s : "");
     }
     return out.filter(Boolean);
@@ -436,10 +448,10 @@
   /* ---------- home ---------- */
   function home() {
     view = "home";
-    document.title = t("doc.title", nf(stats.files));
+    document.title = t("doc.title", nf(stats.files)).replace(/^Home \| /, "").replace(/^خانه \| /, "");
     const art = FEATURED.map(id => byId.get(id)).filter(Boolean)
       .map(x => `<div class="art">${imgTag(x, "", false)}</div>`).join("");
-    const statBox = (k, v, ic) => `<div class="stat">${icon(ic)}<b>${v}</b><span>${k}</span></div>`;
+    const statBox = (k, v, ic, num) => `<div class="stat">${icon(ic)}<b${num != null ? ` data-count="${num}"` : ""}>${v}</b><span>${k}</span></div>`;
 
     app.innerHTML = `
       <div class="wrap">
@@ -456,8 +468,8 @@
               <a class="btn btn-glass" href="#guide" data-go="guide">${icon("book")}${t("hero.guide")}</a>
             </div>
             <div class="hero-stats">
-              ${statBox(t("stat.files"), nf(stats.files), "layers")}
-              ${statBox(t("stat.icons"), nf(stats.icons), "grid")}
+              ${statBox(t("stat.files"), nf(stats.files), "layers", stats.files)}
+              ${statBox(t("stat.icons"), nf(stats.icons), "grid", stats.icons)}
               ${statBox(t("stat.packs"), nf(stats.packs), "vector")}
               ${statBox(t("stat.cats"), nf(stats.cats), "tag")}
               ${statBox(t("stat.formats"), "SVG · PNG", "file")}
@@ -549,10 +561,29 @@
       </div>`;
     syncControls();
     renderGrid();
+    countUp();
     const row = $("#cats");
     const edge = () => row.classList.toggle("at-end", Math.abs(row.scrollLeft) + row.clientWidth >= row.scrollWidth - 4);
     row.addEventListener("scroll", edge, { passive: true });
     edge();
+  }
+
+  /* hero numbers count up once; skipped when motion is reduced */
+  function countUp() {
+    const els = $$("[data-count]");
+    if (!els.length || reduceMotion() || !("requestAnimationFrame" in window)) return;
+    els.forEach(el => {
+      const target = +el.dataset.count;
+      const start = performance.now();
+      const dur = 900;
+      const tick = now => {
+        const p = Math.min(1, (now - start) / dur);
+        el.textContent = nf(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = nf(0);
+      requestAnimationFrame(tick);
+    });
   }
 
   function syncControls() {
@@ -571,7 +602,7 @@
       <article class="card">
         <a class="card-link" href="#/icon/${encodeURIComponent(x.id)}" aria-label="${esc(x.name)} — ${esc(cat)}, ${variantLabel(x)}"></a>
         <div ${tileAttrs(x, "tile ld")}>${imgTag(x)}
-          <div class="quick">
+          <div class="quick" role="group" aria-label="${t("dl.group")} ${esc(x.name)}">
             <a href="${esc(x.svg)}" download="${esc(dlName(x, "svg"))}" aria-label="${t("dl.svg")} ${esc(x.name)}">${icon("download")}SVG</a>
             <a href="${esc(x.png)}" download="${esc(dlName(x, "png"))}" aria-label="${t("dl.png")} ${esc(x.name)}">${icon("download")}PNG</a>
           </div>
@@ -588,7 +619,7 @@
     const grid = $("#grid");
     if (!grid) return;
     const part = list.slice(0, state.shown);
-    grid.innerHTML = part.map(x => card(x, state.v === "all")).join("");
+    grid.innerHTML = part.map((x, i) => card(x, state.v === "all").replace('class="card"', `class="card" style="--i:${i % 12}"`)).join("");
     settleImages(grid);
 
     $$(".tabs [data-n]").forEach(el => { el.textContent = nf(counts[el.dataset.n]); });
@@ -738,17 +769,17 @@
 
             <div class="detail-tabs">
               <div class="tabs" role="tablist" aria-label="${t("tab.group")}">
-                <button class="tab on" type="button" role="tab" aria-selected="true" data-panel="preview">${icon("eye")}${t("tab.preview")}</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-panel="code">${icon("code")}${t("tab.code")}</button>
-                <button class="tab" type="button" role="tab" aria-selected="false" data-panel="related">${icon("grid")}${t("tab.related")} <span class="n">${nf(related.length)}</span></button>
+                <button class="tab on" type="button" role="tab" id="tab-preview" aria-selected="true" aria-controls="panel-preview" tabindex="0" data-panel="preview">${icon("eye")}${t("tab.preview")}</button>
+                <button class="tab" type="button" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1" data-panel="code">${icon("code")}${t("tab.code")}</button>
+                <button class="tab" type="button" role="tab" id="tab-related" aria-selected="false" aria-controls="panel-related" tabindex="-1" data-panel="related">${icon("grid")}${t("tab.related")} <span class="n">${nf(shownRelated.length)}</span></button>
               </div>
 
-              <div class="panel" data-panel="preview" role="tabpanel">
-                <div class="stage ${stageBg}" id="stage">${imgTag(x, "", false)}</div>
+              <div class="panel" id="panel-preview" data-panel="preview" role="tabpanel" aria-labelledby="tab-preview">
+                <div class="stage ${stageBg}" id="stage" tabindex="-1">${imgTag(x, "", false)}</div>
                 <div class="stage-bar">
                   <div class="seg" role="group" aria-label="${t("stage.group")}">
                     ${[["dark", "stage.dark"], ["light", "stage.light"], ["checker", "stage.checker"], ["red", "stage.red"]].map(([k, key]) =>
-                      `<button type="button" data-stage="${k}" class="${k === stageBg ? "on" : ""}" aria-pressed="${k === stageBg}"><i class="swatch ${k}"></i><span>${t(key)}</span></button>`).join("")}
+                      `<button type="button" data-stage="${k}" class="${k === stageBg ? "on" : ""}" aria-pressed="${k === stageBg}"><i class="swatch ${k}" aria-hidden="true"></i><span>${t(key)}</span></button>`).join("")}
                   </div>
                   <div class="sizes" aria-label="${t("stage.sizes")}">
                     ${[16, 24, 32, 48, 64].map(s => `<figure><div style="width:${s}px;height:${s}px">${imgTag(x, "")}</div><figcaption>${s}px</figcaption></figure>`).join("")}
@@ -756,7 +787,7 @@
                 </div>
               </div>
 
-              <div class="panel" data-panel="code" role="tabpanel" hidden>
+              <div class="panel" id="panel-code" data-panel="code" role="tabpanel" aria-labelledby="tab-code" hidden>
                 <div class="codes">
                   ${codes.map(([ic, label, val]) => `
                     <div class="code-row">
@@ -772,7 +803,7 @@
                 <p class="note">${t("code.note")}</p>
               </div>
 
-              <div class="panel" data-panel="related" role="tabpanel" hidden>
+              <div class="panel" id="panel-related" data-panel="related" role="tabpanel" aria-labelledby="tab-related" hidden>
                 ${shownRelated.length ? `<div class="grid">${shownRelated.map(y => card(y, false)).join("")}</div>` : `<div class="empty">${t("rel.none")}</div>`}
                 ${related.length > shownRelated.length ? `<div class="more"><a class="btn btn-ghost" href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${t("rel.all", nf(related.length + 1))}</a></div>` : ""}
               </div>
@@ -946,7 +977,9 @@
     $$(".dd.open").forEach(d => { d.classList.remove("open"); d.querySelector(".dd-btn").setAttribute("aria-expanded", "false"); });
   }
   function setDrawer(open) {
-    $("#drawer").hidden = !open;
+    const dr = $("#drawer");
+    if (!open && dr.contains(document.activeElement)) $("#burger").focus();
+    dr.hidden = !open;
     $("#burger").setAttribute("aria-expanded", String(open));
     $("#burger").innerHTML = icon(open ? "close" : "menu");
   }
@@ -992,7 +1025,7 @@
     // detail controls
     const ptab = t.closest(".tab[data-panel]");
     if (ptab) {
-      $$(".tab[data-panel]").forEach(b => { const on = b === ptab; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
+      $$(".tab[data-panel]").forEach(b => { const on = b === ptab; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
       $$(".panel[data-panel]").forEach(p => { p.hidden = p.dataset.panel !== ptab.dataset.panel; });
       settleImages(app);
       return;
@@ -1000,7 +1033,8 @@
     const st = t.closest("[data-stage]");
     if (st) {
       $("#stage").className = `stage ${st.dataset.stage}`;
-      $$("[data-stage]").forEach(b => b.classList.toggle("on", b === st));
+      $("#stage").focus({ preventScroll: true });
+      $$("[data-stage]").forEach(b => { const on = b === st; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
       return;
     }
     const cp = t.closest("[data-copy]");
@@ -1051,6 +1085,17 @@
     if (e.key === "Escape" && !e.target.matches("input,textarea,select")) { closeMenus(); setDrawer(false); }
     if (e.target.matches("input,textarea,select")) return;
     if (e.key === "/" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); hq.focus(); hq.select(); }
+    // arrow keys inside the detail tablist move between tabs, not between icons
+    const tabEl = e.target.closest('[role="tab"]');
+    if (tabEl && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const tabs = $$('[role="tab"]');
+      const rtl = document.documentElement.dir === "rtl";
+      const step = (e.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1);
+      const next = tabs[(tabs.indexOf(tabEl) + step + tabs.length) % tabs.length];
+      next.focus(); next.click();
+      e.preventDefault();
+      return;
+    }
     if (view === "detail" && !e.altKey && !e.ctrlKey && !e.metaKey) {
       if (e.key === "ArrowRight") goNeighbor(1);
       if (e.key === "ArrowLeft") goNeighbor(-1);
