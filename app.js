@@ -27,6 +27,12 @@
 
   /* plain-text normalisation for search */
   const norm = s => (s || "").toString().toLowerCase()
+    .replace(/[\u064A\u0649]/g, "\u06CC")  /* Arabic yeh -> Persian yeh */
+    .replace(/\u0643/g, "\u06A9")          /* Arabic kaf -> Persian kaf */
+    .replace(/\u0629/g, "\u0647")          /* teh marbuta -> heh */
+    .replace(/[\u064B-\u065F\u0670\u200C\u200D]/g, "") /* harakat, ZWNJ */
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0)) /* Persian digits */
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
     .replace(/[-_.]+/g, " ").replace(/\s+/g, " ").trim();
 
   /* consonant "skeleton", so that "settings" also matches "sttngs"-style typos */
@@ -54,6 +60,47 @@
     "security": "امنیت", "shapes": "شکل‌ها", "shopping": "خرید", "social": "شبکه‌های اجتماعی",
     "system": "سیستم", "tools": "ابزارها", "transport": "حمل‌ونقل", "typography": "تایپوگرافی",
     "users": "کاربران", "weather": "آب‌وهوا"
+  };
+
+  /* Persian search words mapped to the English word used in icon names and tags */
+  const SYNONYMS = {
+    "آیکون": "icon", "آیکن": "icon", "شکلک": "icon", "فلش": "arrow", "پیکان": "arrow", "جهت": "arrow",
+    "خانه": "home", "خونه": "home", "منزل": "home", "جستجو": "search", "جست‌وجو": "search", "ذره‌بین": "search",
+    "تنظیمات": "settings", "چرخ‌دنده": "settings", "کاربر": "user", "افراد": "user", "شخص": "user",
+    "پروفایل": "profile", "تنها": "minus", "کاهش": "minus", "افزودن": "plus", "بیشتر": "plus",
+    "بستن": "close", "حذف": "trash", "سبد": "trash", "پاک‌کردن": "trash", "ویرایش": "edit", "مداد": "edit",
+    "ذخیره": "save", "دانلود": "download", "بارگیری": "download", "آپلود": "upload", "اشتراک": "share",
+    "کپی": "copy", "پیوند": "link", "لینک": "link", "قلب": "heart", "دوست‌داشتن": "heart",
+    "ستاره": "star", "علاقه": "star", "چک": "check", "تیک": "check", "تأیید": "check", "درست": "check",
+    "ضربدر": "close", "هشدار": "warning", "اطلاع": "info", "پرسش": "help", "راهنما": "help",
+    "تقویم": "calendar", "زمان": "clock", "ساعت": "clock", "تاریخ": "calendar",
+    "ایمیل": "mail", "نامه": "mail", "پست": "mail", "پیام": "message", "گفتگو": "chat",
+    "تلفن": "phone", "تماس": "phone", "گوشی": "phone", "موبایل": "phone", "دوربین": "camera", "عکس": "image",
+    "تصویر": "image", "ویدیو": "video", "فیلم": "video", "موسیقی": "music", "صدا": "sound", "پخش": "play",
+    "توقف": "pause", "ضبط": "record", "میکروفن": "mic", "میکروفون": "mic",
+    "پرونده": "file", "فایل": "file", "پوشه": "folder", "سند": "document", "متن": "text",
+    "قفل": "lock", "امنیت": "security", "کلید": "key", "رمز": "password", "چشم": "eye",
+    "دید": "eye", "نشان": "bookmark", "بوکمارک": "bookmark", "برچسب": "tag",
+    "مکان": "location", "نقشه": "map", "موقعیت": "location", "جهان": "globe", "کره": "globe",
+    "وب": "globe", "مرورگر": "browser", "پنجره": "window", "مانیتور": "monitor", "نمایشگر": "display",
+    "رایانه": "computer", "کامپیوتر": "computer", "لپ‌تاپ": "laptop", "کیبورد": "keyboard", "صفحه‌کلید": "keyboard",
+    "موس": "mouse", "چاپگر": "printer", "چاپ": "print", "باتری": "battery", "شارژ": "charging",
+    "وای‌فای": "wifi", "اینترنت": "internet", "شبکه": "network", "ابر": "cloud", "سرور": "server",
+    "پایگاه‌داده": "database", "داده": "data", "کد": "code", "برنامه": "code", "ترمینال": "terminal",
+    "اوپن": "open", "باز": "open", "خروج": "logout", "ورود": "login", "دسترسی": "access",
+    "خرید": "shopping", "سبد خرید": "cart", "کارت": "card", "پرداخت": "payment", "کیف پول": "wallet",
+    "پول": "money", "قیمت": "price", "بسته": "box", "کتابخانه": "library", "کتاب": "book",
+    "نور": "sun", "خورشید": "sun", "ماه": "moon", "شب": "moon", "ابر باران": "rain", "باران": "rain",
+    "برف": "snow", "رعد": "thunder", "باد": "wind", "آب": "water", "آتش": "fire", "درخت": "tree",
+    "گل": "flower", "حیوان": "animal", "سگ": "dog", "گربه": "cat", "خانه‌ی گیاه": "plant",
+    "ماشین": "car", "خودرو": "car", "دوچرخه": "bike", "هواپیما": "airplane", "قطار": "train",
+    "کشتی": "ship", "راکت": "rocket", "اتوبوس": "bus", "تاکسی": "taxi", "جاده": "road",
+    "پزشک": "medical", "سلامت": "health", "دارو": "pill", "بیمارستان": "hospital", "قلب پزشکی": "heart",
+    "ورزش": "sport", "بازی": "game", "کنترلر": "gamepad", "فیلم‌برداری": "video",
+    "شبکه اجتماعی": "social", "پیام‌رسان": "chat", "ایموجی": "emoji", "شکل": "shape", "دایره": "circle",
+    "مربع": "square", "مثلث": "triangle", "خط": "line", "نقطه": "dot", "گرید": "grid", "فهرست": "list",
+    "جدول": "table", "مرتب": "sort", "فیلتر": "filter", "تنظیم": "adjust", "ابزار": "tool", "چکش": "hammer",
+    "آچار": "wrench", "قفل‌باز": "unlock", "کلاود": "cloud", "کلاود آپلود": "upload"
   };
 
   /* ---------- i18n ---------- */
@@ -106,7 +153,7 @@
     "guide.title": "چطور از کیت استفاده کنم؟",
     "guide.sub": "چهار قدم تا رسیدن به آیکون دلخواه.",
     "guide.1.t": "جستجو کن", "guide.1.d": "نام آیکون یا تگ را بنویس؛ نتایج همان‌طور که تایپ می‌کنی فیلتر می‌شوند. کلید / جستجو را فعال می‌کند.",
-    "guide.2.t": "فیلتر کن", "guide.2.d": "با دسته‌بندی، پک (Regular/Solid) و مرتب‌سازی، فهرست را دقیق‌تر کن. فیلترها در آدرس صفحه ذخیره می‌شوند.",
+    "guide.2.t": "فیلتر کن", "guide.2.d": "با دسته‌بندی، پک (Regular/Solid) و مرتب‌سازی، فهرست را دقیق‌تر کن. فیلترها در آدرس صفحه ذخیره می‌شوند. در صفحهٔ هر آیکون با کلیدهای ← → بین آیکون‌ها جابه‌جا شو.",
     "guide.3.t": "کپی کن", "guide.3.d": "روی هر کارت، SVG یا PNG را دانلود کن، یا در صفحهٔ آیکون کد SVG و لینک‌ها را با یک کلیک کپی کن.",
     "guide.4.t": "هر اندازه بخواهی", "guide.4.d": "در صفحهٔ آیکون، SVG را در مرورگر به PNG، WebP یا JPG از ۲۵۶ تا ۴۰۹۶ پیکسل تبدیل کن.",
     "gal.title": "گالری آیکون‌ها", "gal.sub": "روی هر آیکون کلیک کن تا صفحهٔ آن با دانلود SVG و PNG باز شود.",
@@ -145,7 +192,7 @@
     "guide.title": "How do I use the kit?",
     "guide.sub": "Four steps to the icon you want.",
     "guide.1.t": "Search", "guide.1.d": "Type an icon name or a tag; results filter as you type. The / key focuses the search.",
-    "guide.2.t": "Filter", "guide.2.d": "Narrow the list by category, pack (Regular/Solid) and sort order. Filters are saved in the page address.",
+    "guide.2.t": "Filter", "guide.2.d": "Narrow the list by category, pack (Regular/Solid) and sort order. Filters are saved in the page address. On an icon page, the arrow keys move between icons.",
     "guide.3.t": "Copy", "guide.3.d": "Download SVG or PNG from any card, or copy the SVG code and links with one click on the icon page.",
     "guide.4.t": "Any size you want", "guide.4.d": "On the icon page, convert the SVG in your browser to PNG, WebP or JPG from 256 to 4096 pixels.",
     "gal.title": "Icon gallery", "gal.sub": "Click any icon to open its page with SVG and PNG downloads.",
@@ -286,7 +333,21 @@
   }
 
   /* ---------- search ---------- */
-  function matchScore(x, q, toks) {
+  /* English words implied by the query: the full phrase first, then each word (prefixes of 3+ chars allowed) */
+  function synWords(q, toks) {
+    const out = [];
+    if (SYNONYMS[q]) out.push(SYNONYMS[q]);
+    // a multi-word query joined without spaces, e.g. «وای فای» -> «وایفای»
+    const joined = toks.join("");
+    for (const k of Object.keys(SYNONYMS)) if (toks.length > 1 && norm(k) === joined) out.push(SYNONYMS[k]);
+    for (const t of toks) {
+      const key = Object.keys(SYNONYMS).find(k => norm(k) === t);
+      const s = SYNONYMS[t] || (key && SYNONYMS[key]) || (t.length >= 3 && Object.keys(SYNONYMS).find(k => norm(k).startsWith(t)));
+      if (s) out.push(typeof s === "string" ? s : "");
+    }
+    return out.filter(Boolean);
+  }
+  function matchScore(x, q, toks, syns = []) {
     if (!q) return 1;
     let score = 0;
     if (x._n === q) score = 100;
@@ -299,10 +360,12 @@
       else if (qs.length >= 2 && x._s.includes(qs)) score = 40;
     }
     if (score) return score;
-    // every word must match the name, slug, tags or category
+    // every word must match the name, slug, tags, category (FA or EN) or a synonym
     for (const t of toks) {
       const ts = skel(t);
-      const ok = x._n.includes(t) || x._slug.includes(t) || x._c.includes(t) || x._t.includes(t) || (ts.length >= 2 && x._s.includes(ts));
+      const ok = x._n.includes(t) || x._slug.includes(t) || x._c.includes(t) || x._cf.includes(t) || x._t.includes(t)
+        || syns.some(s => x._n.includes(s) || x._t.includes(s))
+        || (ts.length >= 2 && x._s.includes(ts));
       if (!ok) return 0;
     }
     return 20;
@@ -311,8 +374,9 @@
     q = norm(q);
     if (!q) return list.map(x => [x, 1]);
     const toks = q.split(" ").filter(Boolean);
+    const syns = synWords(q, toks);
     const out = [];
-    for (const x of list) { const s = matchScore(x, q, toks); if (s) out.push([x, s]); }
+    for (const x of list) { const s = matchScore(x, q, toks, syns); if (s) out.push([x, s]); }
     return out;
   }
 
@@ -331,6 +395,7 @@
     const hits = search(data, state.q);
     const counts = { all: 0, regular: 0, solid: 0 };
     const perCat = new Map();
+    let searchTotal = 0;
     const list = [];
     for (const h of hits) {
       const x = h[0];
@@ -338,11 +403,12 @@
       if (inCat) { counts.all++; counts[x.variant]++; }
       if (state.v === "all" || x.variant === state.v) {
         perCat.set(x.category, (perCat.get(x.category) || 0) + 1);
+        searchTotal++;
         if (inCat) list.push(h);
       }
     }
     list.sort(sorter(state.sort, !!state.q));
-    return { list: list.map(h => h[0]), counts, perCat };
+    return { list: list.map(h => h[0]), counts, perCat, searchTotal };
   }
 
   /* ---------- url <-> state ---------- */
@@ -360,6 +426,7 @@
     state.v = ["all", "regular", "solid"].includes(v) ? v : DEFAULTS.v;
     const so = params.get("sort");
     state.sort = ["default", "az", "za"].includes(so) ? so : "default";
+    return { badCat: !!c && !catOrder.has(c), badV: !!v && !["all", "regular", "solid"].includes(v), badSort: !!so && !["default", "az", "za"].includes(so) };
   }
   function syncUrl() {
     const h = buildHash();
@@ -517,7 +584,7 @@
   }
 
   function renderGrid() {
-    const { list, counts, perCat } = compute();
+    const { list, counts, perCat, searchTotal } = compute();
     const grid = $("#grid");
     if (!grid) return;
     const part = list.slice(0, state.shown);
@@ -525,14 +592,12 @@
     settleImages(grid);
 
     $$(".tabs [data-n]").forEach(el => { el.textContent = nf(counts[el.dataset.n]); });
-    let total = 0;
     $$("#cats .cat").forEach(b => {
       const k = b.dataset.cat;
       if (k === "all") return;
-      const c = perCat.get(k) || 0; total += c;
-      b.querySelector("em").textContent = nf(c);
+      b.querySelector("em").textContent = nf(perCat.get(k) || 0);
     });
-    $('#cats .cat[data-cat="all"] em').textContent = nf(total);
+    $('#cats .cat[data-cat="all"] em').textContent = nf(searchTotal);
 
     const catObj = state.cat !== "all" ? cats.find(c => c.key === state.cat) : null;
     const catName = catObj ? (lang === "fa" ? (catObj.fa || catObj.en) : catObj.en) : "";
@@ -983,8 +1048,8 @@
 
   /* keyboard: "/" focuses search, arrows move between icons on an icon page */
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !e.target.matches("input,textarea,select")) { closeMenus(); setDrawer(false); }
     if (e.target.matches("input,textarea,select")) return;
-    if (e.key === "Escape") { closeMenus(); setDrawer(false); }
     if (e.key === "/" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); hq.focus(); hq.select(); }
     if (view === "detail" && !e.altKey && !e.ctrlKey && !e.metaKey) {
       if (e.key === "ArrowRight") goNeighbor(1);
@@ -1032,7 +1097,9 @@
     // home, optionally with filters: #/?q=..&cat=..&v=..&sort=..
     const params = new URLSearchParams(h.split("?")[1] || "");
     const saved = history.state;
-    applyParams(params);
+    const invalid = applyParams(params);
+    // a hand-edited or broken link: clean the address so it matches what is shown
+    if (invalid.badCat || invalid.badV || invalid.badSort) history.replaceState(null, "", buildHash());
     state.shown = saved && saved.shown ? Math.max(PAGE, saved.shown) : PAGE;
     if (view === "home") { syncControls(); renderGrid(); } else home();
 
@@ -1069,6 +1136,7 @@
         x._n = norm(x.name);
         x._slug = norm(x.slug);
         x._c = norm(x.categoryEn);
+        x._cf = norm(x.categoryFa);
         x._t = norm(x.tags);
         x._s = skel(x.name);
       }
