@@ -108,11 +108,12 @@
   const LANG_KEY = "gik-lang";
   let lang = document.documentElement.lang === "en" ? "en" : "fa";
   const DICT = { fa: {}, en: {} };
-  const t = (key, ...args) => {
-    const dict = DICT[lang] || DICT.fa;
-    const v = dict[key] ?? DICT.fa[key] ?? key;
+  const dict = (key, ...args) => {
+    const d = DICT[lang] || DICT.fa;
+    const v = d[key] ?? DICT.fa[key] ?? key;
     return typeof v === "function" ? v(...args) : v;
   };
+  const t = dict;
   const nf = v => Number(v).toLocaleString(lang === "fa" ? "fa-IR" : "en-US");
   const hasFa = s => /[\u0600-\u06FF]/.test(s || "");
 
@@ -159,6 +160,7 @@
     "guide.4.t": "هر اندازه بخواهی", "guide.4.d": "در صفحهٔ آیکون، SVG را در مرورگر به PNG، WebP یا JPG از ۲۵۶ تا ۴۰۹۶ پیکسل تبدیل کن.",
     "gal.title": "گالری آیکون‌ها", "gal.sub": "روی هر آیکون کلیک کن تا صفحهٔ آن با دانلود SVG و PNG باز شود.",
     "gal.random": "آیکون تصادفی", "gal.cats": "دسته‌بندی‌ها", "gal.all": "همه", "gal.pack": "پک",
+    "cats.more": "همهٔ دسته‌بندی‌ها", "cats.less": "کمتر",
     "pack.regular": "Regular", "pack.solid": "Solid", "pack.all": "همه",
     "tiles.group": "پس‌زمینهٔ کاشی", "tiles.auto": "پس‌زمینهٔ خودکار برای هر آیکون", "tiles.dark": "پس‌زمینهٔ تیره", "tiles.light": "پس‌زمینهٔ روشن",
     "tiles.auto.s": "خودکار", "tiles.dark.s": "تیره", "tiles.light.s": "روشن",
@@ -197,6 +199,7 @@
     "guide.3.t": "Copy", "guide.3.d": "Download SVG or PNG from any card, or copy the SVG code and links with one click on the icon page.",
     "guide.4.t": "Any size you want", "guide.4.d": "On the icon page, convert the SVG in your browser to PNG, WebP or JPG from 256 to 4096 pixels.",
     "gal.title": "Icon gallery", "gal.sub": "Click any icon to open its page with SVG and PNG downloads.",
+    "cats.more": "All categories", "cats.less": "Show less",
     "gal.random": "Random icon", "gal.cats": "Categories", "gal.all": "All", "gal.pack": "Pack", "pack.all": "All",
     "tiles.group": "Tile background", "tiles.auto": "Automatic background for each icon", "tiles.dark": "Dark background", "tiles.light": "Light background",
     "tiles.auto.s": "Auto", "tiles.dark.s": "Dark", "tiles.light.s": "Light",
@@ -220,7 +223,7 @@
   /* i18n:detail */
   Object.assign(DICT.fa, {
     "bc.label": "مسیر صفحه", "bc.home": "خانه", "bc.prev": "آیکون قبلی (←)", "bc.next": "آیکون بعدی (→)",
-    "side.aria": "دانلودها و مشخصات", "ribbon": "رایگان", "side.svg": "دانلود SVG", "side.png": "دانلود PNG ۵۱۲ پیکسل",
+    "side.aria": "دانلودها و مشخصات", "ribbon": "رایگان", "side.svg": "دانلود SVG", "side.png": "دانلود PNG", "side.pngAria": "دانلود PNG ۵۱۲ پیکسل",
     "spec.pack": "پک", "spec.cat": "دسته‌بندی", "spec.fmt": "فرمت‌ها", "spec.dim": "ابعاد PNG", "spec.svgSize": "حجم SVG", "spec.pngSize": "حجم PNG",
     "spec.other": v => `نسخهٔ ${v}`, "spec.otherAria": v => `دیدن نسخهٔ ${v}`,
     "p.sub": (name, cat, v) => `آیکون ${name} از دستهٔ ${cat} — پک ${v}، آمادهٔ دانلود به شکل برداری مقیاس‌پذیر و تصویر شفاف.`,
@@ -241,7 +244,7 @@
   });
   Object.assign(DICT.en, {
     "bc.label": "Breadcrumb", "bc.home": "Home", "bc.prev": "Previous icon (←)", "bc.next": "Next icon (→)",
-    "side.aria": "Downloads and specs", "ribbon": "FREE", "side.svg": "Download SVG", "side.png": "Download PNG 512px",
+    "side.aria": "Downloads and specs", "ribbon": "FREE", "side.svg": "Download SVG", "side.png": "Download PNG", "side.pngAria": "Download PNG, 512 px",
     "spec.pack": "Pack", "spec.cat": "Category", "spec.fmt": "Formats", "spec.dim": "Dimensions", "spec.svgSize": "SVG size", "spec.pngSize": "PNG size",
     "spec.other": v => `${v} version`, "spec.otherAria": v => `View the ${v} version`,
     "p.sub": (name, cat, v) => `The ${name} icon from the ${cat} category — ${v} pack, ready to download as scalable vector and transparent raster.`,
@@ -511,8 +514,9 @@
             <button class="cat" type="button" data-cat="all">${t("gal.all")} <em></em></button>
             ${cats.map(c => `<button class="cat" type="button" data-cat="${esc(c.key)}">${esc(lang === "fa" ? (c.fa || c.en) : c.en)} <em></em></button>`).join("")}
           </div>
+          <div class="cats-more"><button class="linkish" type="button" data-cats-toggle aria-expanded="false">${t("cats.more")}</button></div>
 
-          <div class="tabs" role="group" aria-label="${t("gal.pack")}">
+          <div class="tabs" role="group" aria-label="${t("gal.pack")}" data-scroller>
             <button class="tab" type="button" data-v="regular">${icon("vector")}${t("pack.regular")} <span class="n" data-n="regular"></span></button>
             <button class="tab" type="button" data-v="solid">${icon("grid")}${t("pack.solid")} <span class="n" data-n="solid"></span></button>
             <button class="tab" type="button" data-v="all">${icon("layers")}${t("pack.all")} <span class="n" data-n="all"></span></button>
@@ -626,7 +630,9 @@
     $$("#cats .cat").forEach(b => {
       const k = b.dataset.cat;
       if (k === "all") return;
-      b.querySelector("em").textContent = nf(perCat.get(k) || 0);
+      // a category outside the active pack or search shows 0, but never a number above the total
+      const shown = Math.min(perCat.get(k) || 0, counts.all);
+      b.querySelector("em").textContent = nf(shown);
     });
     $('#cats .cat[data-cat="all"] em').textContent = nf(searchTotal);
 
@@ -714,7 +720,7 @@
             </div>
             <div class="side-actions">
               <a class="btn btn-block btn-lg" href="${esc(x.svg)}" download="${esc(dlName(x, "svg"))}">${icon("download")}${t("side.svg")}</a>
-              <a class="btn btn-block btn-outline" href="${esc(x.png)}" download="${esc(dlName(x, "png"))}">${icon("image")}${t("side.png")}</a>
+              <a class="btn btn-block btn-outline" href="${esc(x.png)}" download="${esc(dlName(x, "png"))}" aria-label="${t("side.pngAria")}: ${esc(x.name)}">${icon("image")}${t("side.png")}</a>
             </div>
             <dl class="specs">
               <div><dt>${t("spec.pack")}</dt><dd>${icon(packIcon)}${v}</dd></div>
@@ -768,7 +774,7 @@
             </section>
 
             <div class="detail-tabs">
-              <div class="tabs" role="tablist" aria-label="${t("tab.group")}">
+              <div class="tabs" role="tablist" aria-label="${t("tab.group")}" data-scroller>
                 <button class="tab on" type="button" role="tab" id="tab-preview" aria-selected="true" aria-controls="panel-preview" tabindex="0" data-panel="preview">${icon("eye")}${t("tab.preview")}</button>
                 <button class="tab" type="button" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1" data-panel="code">${icon("code")}${t("tab.code")}</button>
                 <button class="tab" type="button" role="tab" id="tab-related" aria-selected="false" aria-controls="panel-related" tabindex="-1" data-panel="related">${icon("grid")}${t("tab.related")} <span class="n">${nf(shownRelated.length)}</span></button>
@@ -998,6 +1004,8 @@
     else if (t.closest("a")) { closeMenus(); t.closest("a").blur(); }
     if (!t.closest(".hd-search")) hideSuggest();
     if (t.closest("#burger")) { setDrawer($("#drawer").hidden); return; }
+    // a click outside the open drawer closes it
+    if (!$("#drawer").hidden && !t.closest("#drawer") && !t.closest("#burger")) setDrawer(false);
     if (t.closest("#drawer a")) setDrawer(false);
 
     // remember gallery position before opening an icon, so "back" returns to the same spot
@@ -1011,6 +1019,8 @@
     if (go) { e.preventDefault(); scrollToGallery(); return; }
 
     // gallery controls
+    const catsToggle = t.closest("[data-cats-toggle]");
+    if (catsToggle) { const open = $("#cats").classList.toggle("open"); catsToggle.setAttribute("aria-expanded", String(open)); catsToggle.textContent = dict(open ? "cats.less" : "cats.more"); return; }
     const catBtn = t.closest("#cats .cat");
     if (catBtn) { setFilter({ cat: catBtn.dataset.cat }); catBtn.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); return; }
     const tab = t.closest(".tabs .tab[data-v]");
@@ -1084,6 +1094,15 @@
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !e.target.matches("input,textarea,select")) { closeMenus(); setDrawer(false); }
     if (e.target.matches("input,textarea,select")) return;
+    // keep Tab inside the open drawer
+    if (e.key === "Tab" && !$("#drawer").hidden) {
+      const links = $$('a[href],button:not([disabled])', $("#drawer"));
+      if (!links.length) return;
+      const first = links[0], last = links[links.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !$("#drawer").contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
     if (e.key === "/" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); hq.focus(); hq.select(); }
     // arrow keys inside the detail tablist move between tabs, not between icons
     const tabEl = e.target.closest('[role="tab"]');
