@@ -113,6 +113,9 @@ button{cursor:pointer}
 .sg-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 6px 6px}
 .sg-chip{height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);font-size:12px;font-weight:700}
 .sg-chip:hover{border-color:var(--line-2);color:var(--text);background:var(--surface-2)}
+.sg-chip,.sg-near{display:inline-flex;align-items:center;gap:6px}
+.sg-chip::after,.sg-near::after{content:"→";opacity:.55;font-weight:400}
+[dir="rtl"] .sg-chip::after,[dir="rtl"] .sg-near::after{content:"←"}
 .sg-item{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;cursor:pointer}
 .sg-item:hover,.sg-item.on{background:var(--surface-3)}
 .sg-thumb{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;padding:6px;flex-shrink:0;background:var(--tile)}
@@ -339,6 +342,14 @@ body[data-tiles="light"] .tile img{filter:none}
 .card-cat{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-cat .v{color:var(--accent-hi)}
 .card-cat .v.solid{color:var(--text-2)}
+/* a new result set fades in: a pack or sort change, not every keystroke */
+#grid.fade>.card{animation:rise .3s both}
+#grid.fade>.card:nth-child(n+13){animation-delay:.03s}
+#resbar b.bump{animation:bump .35s var(--ease)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.18);color:var(--accent-hi)}100%{transform:scale(1)}}
+.sg-near{display:flex;width:100%;text-align:start;margin:6px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);color:var(--text-1);font:inherit;font-size:13px;cursor:pointer}
+.sg-near:hover,.sg-near:focus-visible{border-color:var(--accent-hi);color:var(--accent-hi)}
+@media (prefers-reduced-motion:reduce){#grid.fade>.card,#resbar b.bump{animation:none}}
 .more{display:flex;flex-direction:column;align-items:center;gap:10px;margin:34px 0 0}
 .more small{color:var(--muted);font-size:12.5px}
 .progress{width:180px;height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden}

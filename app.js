@@ -37,6 +37,25 @@
     .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
     .replace(/[-_.]+/g, " ").replace(/\s+/g, " ").trim();
 
+  /* edit distance (Levenshtein) with an early exit, for simple typo matching */
+  function edist(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      let best = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  /* 1 edit for short words, 2 for longer ones */
+  const nearMax = w => (w.length <= 8 ? 1 : 2);
+
   /* consonant "skeleton", so that "settings" also matches "sttngs"-style typos */
   function skel(s) {
     return norm(s)
@@ -175,7 +194,7 @@
     "chip.search": "جستجو", "chip.rmSearch": "حذف جستجو", "chip.rmCat": "حذف فیلتر دسته‌بندی",
     "res.icons": "آیکون", "res.clear": "پاک کردن همه",
     "dl.svg": "دانلود SVG", "dl.png": "دانلود PNG", "dl.group": "دانلود آیکون",
-    "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.empty": "چیزی پیدا نشد. این‌ها را امتحان کن:",
+    "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.empty": "چیزی پیدا نشد. این‌ها را امتحان کن:", "sg.near": "منظورت این بود؟",
     "ft.desc": "مجموعهٔ رایگان و متن‌باز آیکون‌ها در دو پک کامل — Regular و Solid — به شکل SVG مقیاس‌پذیر و خروجی PNG شفاف؛ برای طراحان، برنامه‌نویسان و سازندگان.",
     "ft.cats": "دسته‌بندی‌های محبوب", "ft.links": "پیوندهای سریع",
     "ft.zip": "دانلود همهٔ آیکون‌ها (ZIP)", "ft.github": "سورس در گیت‌هاب", "ft.lic": "لایسنس MIT", "ft.src": "منبع آیکون‌ها: Iconoir",
@@ -214,7 +233,7 @@
     "chip.search": "Search", "chip.rmSearch": "Remove search", "chip.rmCat": "Remove category filter",
     "res.icons": "icons", "res.clear": "Clear all",
     "dl.svg": "Download SVG", "dl.png": "Download PNG", "dl.group": "Download icon",
-    "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.empty": "Nothing found. Try one of these:",
+    "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.empty": "Nothing found. Try one of these:", "sg.near": "Did you mean",
     "ft.desc": "A free, open-source collection of icons in two complete packs — Regular and Solid — as scalable SVG with transparent PNG exports; for designers, developers and makers.",
     "ft.cats": "Popular categories", "ft.links": "Quick links",
     "ft.zip": "Download all icons (ZIP)", "ft.github": "Source on GitHub", "ft.lic": "MIT License", "ft.src": "Icon source: Iconoir",
@@ -379,14 +398,39 @@
     }
     if (score) return score;
     // every word must match the name, slug, tags, category (FA or EN) or a synonym
+    let typo = 0;
     for (const t of toks) {
       const ts = skel(t);
       const ok = x._n.includes(t) || x._slug.includes(t) || x._c.includes(t) || x._cf.includes(t) || x._t.includes(t)
         || syns.some(s => x._n.includes(s) || x._t.includes(s))
         || (ts.length >= 2 && x._s.includes(ts));
-      if (!ok) return 0;
+      if (!ok) {
+        // one wrong letter is still a match, but ranked below every exact match
+        const m = nearMax(t);
+        const near = t.length >= 4 && x._n.split(/[^a-z0-9\u0600-\u06FF]+/).some(w => w.length >= 3 && edist(t, w, m) <= m);
+        if (!near) return 0;
+        typo++;
+      }
     }
-    return 20;
+    return typo ? 10 : 20;
+  }
+  /* the best similar word for a query with no results: a name word one or two letters away */
+  function closestWord(q) {
+    const words = new Set();
+    for (const x of data) {
+      if (x._n.length >= 4) words.add(x._n);
+      for (const w of x._n.split(/[^a-z0-9\u0600-\u06FF]+/)) if (w.length >= 4) words.add(w);
+    }
+    // extra letters after a real word: «trashhxx» -> «trash»
+    let prefix = "";
+    for (const w of words) if (w.length >= 4 && q.startsWith(w) && w.length > prefix.length) prefix = w;
+    if (prefix) return prefix;
+    let best = "", bestD = 99;
+    for (const w of words) {
+      const d = edist(q, w, nearMax(q));
+      if (d < bestD || (d === bestD && w.length < best.length)) { best = w; bestD = d; }
+    }
+    return bestD <= nearMax(q) ? best : "";
   }
   function search(list, q) {
     q = norm(q);
@@ -665,10 +709,17 @@
   }
 
   function setFilter(patch, { scroll = false } = {}) {
+    const before = { v: state.v, sort: state.sort, cat: state.cat };
     Object.assign(state, patch, { shown: PAGE });
     syncControls();
     renderGrid();
     syncUrl();
+    // a pack, category or sort change gets a short fade; typing in search does not
+    const changed = ["v", "sort", "cat"].some(k => k in patch && before[k] !== state[k]);
+    const grid = $("#grid");
+    if (changed && grid) { grid.classList.remove("fade"); void grid.offsetWidth; grid.classList.add("fade"); }
+    const b = $("#resbar b");
+    if (changed && b) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
     if (scroll) scrollToGallery();
   }
   function scrollToGallery(smooth = true) {
@@ -1010,6 +1061,7 @@
           </div>`).join("") +
         `<div class="sg-all" role="option" id="sg-all" data-i="all">${icon("search")}${t("sg.all", nf(total), esc(q))}</div>`
       : `<div class="sg-empty">${t("sg.empty")}</div>
+         ${(() => { const c = closestWord(norm(q)); return c ? `<button type="button" class="sg-near" data-sq="${esc(c)}">${t("sg.near")} “${esc(c)}”</button>` : ""; })()}
          <div class="sg-chips">${SUGGEST_CHIPS.map(s => `<button type="button" class="sg-chip" data-sq="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
     sugg.hidden = false;
     hq.setAttribute("aria-expanded", "true");

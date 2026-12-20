@@ -17,10 +17,12 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Search that understands Persian.** Matches icon names, tags, categories
   (FA or EN) and about 190 Persian synonyms, so «فلش» finds arrows and
   «وای فای» finds wifi. Arabic ي/ك, diacritics, ZWNJ and Persian digits are
-  normalized, and English typos still match by consonant skeleton.
+  normalized, and English typos still match by consonant skeleton or one
+  wrong letter (ranked below exact matches).
 - **Search suggestions.** As you type, the header shows up to 7 matching
   icons with the matched part of the name highlighted, plus a "show all"
-  row. With no match it shows example queries as chips that fill the box.
+  row. With no match it shows a "Did you mean" word and example queries as
+  chips that fill the box.
 - **Filters with shareable URLs.** Category, pack and sort live in the address
   (`#/?q=…&cat=…&v=…&sort=…`). Broken filter links are cleaned up. "Back"
   returns to the same gallery position.
