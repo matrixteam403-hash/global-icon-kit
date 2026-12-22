@@ -16,18 +16,24 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   default; English is LTR.
 - **Search that understands Persian.** Matches icon names, tags, categories
   (FA or EN) and about 190 Persian synonyms, so «فلش» finds arrows and
-  «وای فای» finds wifi. Arabic ي/ك, diacritics, ZWNJ and Persian digits are
+  «وای فای» finds wifi. Every word in a multi-word query must match: each
+  word keeps its own synonyms, so «فلش خانه» only finds an icon that is both
+  an arrow and a home (none, so the empty state shows) instead of mixing
+  unrelated results. Arabic ي/ك, diacritics, ZWNJ and Persian digits are
   normalized, and English typos still match by consonant skeleton or one
   wrong letter (ranked below exact matches). Typing filters the gallery
-  live (debounced); Enter jumps to it.
+  live (debounced); Enter jumps to it. Each suggestion is an ARIA option
+  with `aria-selected`, so screen readers follow the arrow keys.
 - **Search suggestions.** As you type, the header shows up to 7 matching
   icons with the matched part of the name highlighted, plus a "show all"
   row. Suggestions follow the pack you selected (Regular, Solid or All).
   With no match it shows a "Did you mean" word and example queries as
   chips that fill the box.
 - **Filters with shareable URLs.** Category, pack and sort live in the address
-  (`#/?q=…&cat=…&v=…&sort=…`). Broken filter links are cleaned up. "Back"
-  returns to the same gallery position.
+  (`#/?q=…&cat=…&v=…&sort=…`). Broken filter links are cleaned up, an
+  unknown `#/…` route goes back to the gallery and repairs the address, and
+  a malformed `%`-escape in an icon link shows the 404 page instead of
+  throwing an error. "Back" returns to the same gallery position.
 - **Two packs.** Regular (1,383) and Solid (288) plus an "All" view.
 - **Gallery.** 46 categories with counters, sort A–Z, Z–A and Newest, quick SVG/PNG
   download on every card, "show more" in pages of 60 (hidden when everything
@@ -40,14 +46,16 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   related icons (the tab count shows the full related total, not just the
   12 previewed), previous/next with ← → keys.
 - **Tile backgrounds.** Auto, dark (icons inverted to white) or light.
-- **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys in the
-  tab list, `Esc` closes menus and the drawer, `Tab` stays inside the open
-  drawer), ARIA roles and labels, visible focus rings, scroll snapping on the
+-   **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys plus
+  Home/End in the tab list, `Esc` closes menus and the drawer and returns focus
+  to the menu button, `Tab` stays inside the open drawer), ARIA roles and
+  labels, visible focus rings, scroll snapping on the
   icon tabs, a skip link that comes
   first in the Tab order and jumps past the header, and
   `prefers-reduced-motion` turns every animation off. Tiles fade in on load,
   each page gets a short entrance animation, and the mobile drawer slides in and
-  out with a short stagger on its sections.
+  out with a short stagger on its sections. Opening the drawer moves focus to
+  its first link and the burger label changes to "Close menu".
 - **Responsive.** 320 px to 2560 px with no horizontal overflow, in both
   RTL and LTR, and at 200% zoom. On phones the category row shows 6 chips with
   an "All categories" toggle, and the sort select shrinks to fit the row.
@@ -76,9 +84,16 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   file fetch no longer gets zipped or converted as if it were the icon, and
   pressing Escape in the search box a second time clears the query. Previous/next fall back to
   the whole pack when a category has only one icon in that pack, so the
-  arrows never point at the icon itself. The "Copy SVG code" button shows
-  a check mark until the copy lands. Closing an already-closed
+  arrows never point at the icon itself. The "Copy SVG code"   button shows a check mark until the copy lands. Closing an already-closed
   mobile drawer no longer makes it flash for a moment on every navigation.
+- **Clear states while loading.** The page starts with a skeleton and
+  `aria-busy` on the main region until the data arrives. An empty result
+  shows an icon, a short message and a clear button, announced to screen
+  readers. If the data fails to load, the error page offers a retry button
+  and follows the FA/EN switch. Converting and ZIP buttons are disabled and
+  read "Converting…" / "Building ZIP…" while they work, and the "show more"
+  progress bar animates. Empty and 404 panels rise in gently, and reduced
+  motion turns that off.
 - **Fresh assets, every round.** The stylesheet and script carry a `?v=`
   version, and `sw.js` bumps its `CACHE` name, so updates reach visitors
   even when a browser or proxy holds the old files. Icon-page tab panels

@@ -144,13 +144,15 @@
   const t = dict;
   const nf = v => Number(v).toLocaleString(lang === "fa" ? "fa-IR" : "en-US");
   const hasFa = s => /[\u0600-\u06FF]/.test(s || "");
+  // a broken %-escape in a shared link must not throw; null means "bad id"
+  const safeDecode = s => { try { return decodeURIComponent(s); } catch { return null; } };
 
   /* i18n:common */
   Object.assign(DICT.fa, {
     "brand.name": "کیت آیکون", "brand.aria": "کیت آیکون جهانی — خانه", "skip": "پرش به محتوا",
     "nav.aria": "منوی اصلی", "nav.cats": "دسته‌بندی‌ها", "nav.more": "بیشتر", "nav.zip": "دانلود همهٔ آیکون‌ها (ZIP)",
     "nav.random": "یک آیکون تصادفی", "nav.about": "دربارهٔ پروژه", "nav.github": "سورس در گیت‌هاب", "nav.dl": "دانلود همه",
-    "gh.aria": "سورس پروژه در گیت‌هاب", "gh.icons": "آیکون", "lang.group": "زبان", "menu.open": "باز کردن منو",
+    "gh.aria": "سورس پروژه در گیت‌هاب", "gh.icons": "آیکون", "lang.group": "زبان", "menu.open": "باز کردن منو", "menu.close": "بستن منو",
     "drawer.links": "پیوندها", "drawer.gallery": "گالری آیکون‌ها",
     "search.label": "جستجوی آیکون", "search.ph": "جستجوی آیکون با نام…",
     "fab.top": "بازگشت به بالا", "ft.top": "بازگشت به بالا",
@@ -160,7 +162,7 @@
     "brand.name": "Icon Kit", "brand.aria": "Global Icon Kit — home", "skip": "Skip to content",
     "nav.aria": "Main menu", "nav.cats": "Categories", "nav.more": "More", "nav.zip": "Download all icons (ZIP)",
     "nav.random": "A random icon", "nav.about": "About the project", "nav.github": "Source on GitHub", "nav.dl": "Download all",
-    "gh.aria": "Project source on GitHub", "gh.icons": "icons", "lang.group": "Language", "menu.open": "Open menu",
+    "gh.aria": "Project source on GitHub", "gh.icons": "icons", "lang.group": "Language", "menu.open": "Open menu", "menu.close": "Close menu",
     "drawer.links": "Links", "drawer.gallery": "Icon gallery",
     "search.label": "Search icons", "search.ph": "Search icons by name…",
     "fab.top": "Back to top", "ft.top": "Back to top",
@@ -258,7 +260,7 @@
     "p.format": "فرمت",
     "cv.title": name => `آیکون ${name} را در هر اندازه‌ای بگیر!`,
     "cv.text": "فرمت و اندازه را انتخاب کن — تبدیل همین‌جا در مرورگر و از فایل برداری انجام می‌شود.",
-    "cv.fmt": "فرمت", "cv.size": "اندازه", "cv.btn": "دانلود",
+    "cv.fmt": "فرمت", "cv.size": "اندازه", "cv.btn": "دانلود", "cv.working": "در حال تبدیل…", "zip.working": "در حال ساخت ZIP…",
     "cv.png": "PNG شفاف", "cv.webp": "WebP شفاف", "cv.jpg": "JPG با پس‌زمینهٔ سفید", "cv.zip": "ZIP (SVG + PNG)", "zip.ok": "ZIP دانلود شد",
     "tab.group": "بخش‌ها", "tab.preview": "پیش‌نمایش", "tab.code": "کد و لینک‌ها", "tab.related": "آیکون‌های مرتبط",
     "stage.group": "پس‌زمینهٔ پیش‌نمایش", "stage.dark": "تیره", "stage.light": "روشن", "stage.checker": "شفاف", "stage.red": "قرمز", "stage.sizes": "پیش‌نمایش در اندازه‌های کوچک",
@@ -279,7 +281,7 @@
     "p.format": "Format",
     "cv.title": name => `Get the ${name} icon at any size!`,
     "cv.text": "Pick a format and size — the conversion runs right here in your browser, from the vector file.",
-    "cv.fmt": "Format", "cv.size": "Size", "cv.btn": "Download",
+    "cv.fmt": "Format", "cv.size": "Size", "cv.btn": "Download", "cv.working": "Converting…", "zip.working": "Building ZIP…",
     "cv.png": "Transparent PNG", "cv.webp": "Transparent WebP", "cv.jpg": "JPG with white background", "cv.zip": "ZIP (SVG + PNG)", "zip.ok": "ZIP downloaded",
     "tab.group": "Sections", "tab.preview": "Preview", "tab.code": "Code & links", "tab.related": "Related icons",
     "stage.group": "Preview background", "stage.dark": "Dark", "stage.light": "Light", "stage.checker": "Transparent", "stage.red": "Red", "stage.sizes": "Preview at small sizes",
@@ -300,6 +302,9 @@
         if (attr && key) el.setAttribute(attr.trim(), t(key.trim()));
       }
     });
+    // the burger label follows the drawer state, not only the language
+    const bg = document.getElementById("burger");
+    if (bg) bg.setAttribute("aria-label", t(bg.getAttribute("aria-expanded") === "true" ? "menu.close" : "menu.open"));
   }
   const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function setLang(l, { save = true } = {}) {
@@ -310,7 +315,7 @@
     document.querySelectorAll(".lang-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     applyI18n();
     syncMeta();
-    if (!data.length) return;
+    if (!data.length) { if (view === "error") document.title = t("load.fail"); return; }
     buildMenus();
     if (view === "detail" || view === "404") {
       // route() starts at the top; on a language switch keep the reader's place.
@@ -383,24 +388,24 @@
 
   /* ---------- search ---------- */
   /* English words implied by the query: the full phrase first, then each word (prefixes of 3+ chars allowed) */
-  function synWords(q, toks) {
-    const out = [];
-    if (SYNONYMS[q]) out.push(SYNONYMS[q]);
+  function tokenSyns(q, toks) {
+    // synonyms stay tied to their own word: «فلش خانه» needs an icon that
+    // matches BOTH «فلش» (arrow) and «خانه» (home), not either one
+    const phrase = [];
+    if (SYNONYMS[q]) phrase.push(SYNONYMS[q]);
     // a multi-word query joined without spaces, e.g. «وای فای» -> «وایفای»
     const joined = toks.join("");
-    for (const k of Object.keys(SYNONYMS)) if (toks.length > 1 && norm(k) === joined) out.push(SYNONYMS[k]);
-    for (const t of toks) {
+    for (const k of Object.keys(SYNONYMS)) if (toks.length > 1 && norm(k) === joined) phrase.push(SYNONYMS[k]);
+    return toks.map(t => {
       const key = Object.keys(SYNONYMS).find(k => norm(k) === t);
       // prefix match only for a single word of 4+ letters, so «وای فای» does not
       // turn «فاي» into «فایل» and «فلش» does not match «لشگر» (norm drops «ف»)
-      const exactK = Object.keys(SYNONYMS).find(k => norm(k) === t);
-      const pre = toks.length === 1 && t.length >= 4 && !exactK && Object.keys(SYNONYMS).find(k => norm(k).startsWith(t));
+      const pre = toks.length === 1 && t.length >= 4 && !key && Object.keys(SYNONYMS).find(k => norm(k).startsWith(t));
       const s = SYNONYMS[t] || (key && SYNONYMS[key]) || (pre && SYNONYMS[pre]);
-      if (s) out.push(typeof s === "string" ? s : "");
-    }
-    return out.filter(Boolean);
+      return [...phrase, ...(s ? [typeof s === "string" ? s : ""] : [])].filter(Boolean);
+    });
   }
-  function matchScore(x, q, toks, syns = []) {
+  function matchScore(x, q, toks, synMap = []) {
     if (!q) return 1;
     let score = 0;
     if (x._n === q) score = 100;
@@ -415,7 +420,8 @@
     if (score) return score;
     // every word must match the name, slug, tags, category (FA or EN) or a synonym
     let typo = 0;
-    for (const t of toks) {
+    for (let ti = 0; ti < toks.length; ti++) {
+      const t = toks[ti], syns = synMap[ti] || [];
       const ts = skel(t);
       const ok = x._n.includes(t) || x._slug.includes(t) || x._c.includes(t) || x._cf.includes(t) || x._t.includes(t)
         || syns.some(s => x._n.includes(s) || x._t.includes(s))
@@ -452,9 +458,9 @@
     q = norm(q);
     if (!q) return list.map(x => [x, 1]);
     const toks = q.split(" ").filter(Boolean);
-    const syns = synWords(q, toks);
+    const synMap = tokenSyns(q, toks);
     const out = [];
-    for (const x of list) { const s = matchScore(x, q, toks, syns); if (s) out.push([x, s]); }
+    for (const x of list) { const s = matchScore(x, q, toks, synMap); if (s) out.push([x, s]); }
     return out;
   }
 
@@ -604,9 +610,10 @@
 
           <div class="resbar" id="resbar" aria-live="polite"></div>
           <div class="grid" id="grid"></div>
-          <div class="empty hidden" id="empty">
+          <div class="empty hidden" id="empty" role="status">
+            <span class="empty-ic" aria-hidden="true">${icon("search")}</span>
             <b>${t("empty.title")}</b>
-            ${t("empty.text")}
+            <p>${t("empty.text")}</p>
             <div><button class="btn btn-ghost" type="button" data-clear>${t("empty.clear")}</button></div>
           </div>
           <div class="more" id="more" hidden>
@@ -950,7 +957,8 @@
   }
   async function convert(x, fmt, size) {
     const btn = $("#convBtn");
-    if (btn) btn.disabled = true;
+    const orig = btn ? btn.innerHTML : "";
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = t("cv.working"); }
     try {
       const r = await fetch(x.svg); if (!r.ok) throw new Error(r.status);
       const text = await r.text();
@@ -982,7 +990,7 @@
     } catch (e) {
       toast(t("conv.fail"));
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.innerHTML = orig; }
     }
   }
 
@@ -1027,7 +1035,8 @@
   }
 
   async function zipIcon(x, btn) {
-    if (btn) btn.disabled = true;
+    const orig = btn ? btn.innerHTML : "";
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.innerHTML = `${icon("zip")}${t("zip.working")}`; }
     try {
       // a failed fetch (404) must not be zipped as if it were the icon
       const okBlob = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
@@ -1039,7 +1048,7 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       toast(t("zip.ok"));
     } catch { toast(t("conv.fail")); }
-    finally { if (btn) btn.disabled = false; }
+    finally { if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.innerHTML = orig; } }
   }
 
   /* ---------- clipboard + toast ---------- */
@@ -1100,11 +1109,11 @@
     sgActive = -1;
     sugg.innerHTML = sgItems.length
       ? sgItems.map((x, i) => `
-          <div class="sg-item" role="option" id="sg-${i}" data-i="${i}">
+          <div class="sg-item" role="option" aria-selected="false" id="sg-${i}" data-i="${i}">
             <span class="sg-thumb">${imgTag(x, "", false)}</span>
             <span><div class="sg-name">${hl(x.name, q)}</div><div class="sg-cat">${esc(lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn)}</div></span>
           </div>`).join("") +
-        `<div class="sg-all" role="option" id="sg-all" data-i="all">${icon("search")}${t("sg.all", nf(total), esc(q))}</div>`
+        `<div class="sg-all" role="option" aria-selected="false" id="sg-all" data-i="all">${icon("search")}${t("sg.all", nf(total), esc(q))}</div>`
       : `<div class="sg-empty">${t("sg.empty")}</div>
          ${(() => { const c = closestWord(norm(q)); return c ? `<button type="button" class="sg-near" data-sq="${esc(c)}">${t("sg.near")} “${esc(c)}”</button>` : ""; })()}
          <div class="sg-chips">${SUGGEST_CHIPS.map(s => `<button type="button" class="sg-chip" data-sq="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
@@ -1120,7 +1129,7 @@
     const opts = $$(".sg-item,.sg-all", sugg);
     if (!opts.length) return;
     sgActive = (sgActive + d + opts.length) % opts.length;
-    opts.forEach((o, i) => o.classList.toggle("on", i === sgActive));
+    opts.forEach((o, i) => { const on = i === sgActive; o.classList.toggle("on", on); o.setAttribute("aria-selected", String(on)); });
     hq.setAttribute("aria-activedescendant", opts[sgActive].id);
     opts[sgActive].scrollIntoView({ block: "nearest" });
   }
@@ -1169,8 +1178,14 @@
   });
 
   /* ---------- header: menus, drawer, scroll ---------- */
-  function closeMenus() {
-    $$(".dd.open").forEach(d => { d.classList.remove("open"); d.querySelector(".dd-btn").setAttribute("aria-expanded", "false"); });
+  function closeMenus(restore = false) {
+    $$(".dd.open").forEach(d => {
+      d.classList.remove("open");
+      const b = d.querySelector(".dd-btn");
+      b.setAttribute("aria-expanded", "false");
+      // Esc closes the menu and puts focus back on its button
+      if (restore && d.contains(document.activeElement)) b.focus();
+    });
   }
   const drawerOpen = () => $("#burger").getAttribute("aria-expanded") === "true";
   let drawerT;
@@ -1182,6 +1197,7 @@
     clearTimeout(drawerT);
     if (!open && dr.contains(document.activeElement)) burger.focus();
     burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", t(open ? "menu.close" : "menu.open"));
     burger.innerHTML = icon(open ? "close" : "menu");
     // #drawer has the `toggle` attribute, so the browser (and the "close"
     // button) show and hide it. Here we only play the short exit animation:
@@ -1189,6 +1205,7 @@
     const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
     dr.classList.toggle("closing", !open && !instant);
     dr.toggleAttribute("open", open || !instant);
+    if (open) { const first = $("#drawer a[href], #drawer button"); if (first) first.focus({ preventScroll: true }); }
     if (!open && !instant) drawerT = setTimeout(() => {
       if (drawerOpen()) return;
       dr.removeAttribute("open");
@@ -1303,7 +1320,7 @@
 
   /* keyboard: "/" focuses search, arrows move between icons on an icon page */
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !e.target.matches("input,textarea,select")) { closeMenus(); setDrawer(false); }
+    if (e.key === "Escape" && !e.target.matches("input,textarea,select")) { closeMenus(true); setDrawer(false); }
     if (e.target.matches("input,textarea,select")) return;
     // keep Tab inside the open drawer
     if (e.key === "Tab" && drawerOpen()) {
@@ -1317,11 +1334,11 @@
     if (e.key === "/" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); hq.focus(); hq.select(); }
     // arrow keys inside the detail tablist move between tabs, not between icons
     const tabEl = e.target.closest('[role="tab"]');
-    if (tabEl && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    if (tabEl && ["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
       const tabs = $$('[role="tab"]');
       const rtl = document.documentElement.dir === "rtl";
       const step = (e.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1);
-      const next = tabs[(tabs.indexOf(tabEl) + step + tabs.length) % tabs.length];
+      const next = e.key === "Home" ? tabs[0] : e.key === "End" ? tabs[tabs.length - 1] : tabs[(tabs.indexOf(tabEl) + step + tabs.length) % tabs.length];
       next.focus(); next.click();
       e.preventDefault();
       return;
@@ -1334,7 +1351,7 @@
   });
   function goNeighbor(dir) {
     const m = location.hash.match(/^#\/icon\/([^?]+)/); if (!m) return;
-    const x = byId.get(decodeURIComponent(m[1])); if (!x) return;
+    const x = byId.get(safeDecode(m[1])); if (!x) return;
     const nb = neighbors(x);
     location.hash = "#/icon/" + encodeURIComponent((dir < 0 ? nb.prev : nb.next).id);
   }
@@ -1346,6 +1363,7 @@
     if (h) h.focus({ preventScroll: true });
   }
   function route(keepScroll, keepView) {
+    if (view === "error") return;
     const h = location.hash || "#/"
     if (keepScroll) { home(); return; }
     // a language switch redraws the same view: no jump to the top, no focus move
@@ -1354,7 +1372,8 @@
 
     const m = h.match(/^#\/icon\/([^?]+)/);
     if (m) {
-      const x = byId.get(decodeURIComponent(m[1]));
+      const id = safeDecode(m[1]);
+      const x = id != null ? byId.get(id) : null;
       if (x) detail(x); else notFound();
       if (!sameView) { window.scrollTo({ top: 0 }); focusMain(); }
       return;
@@ -1362,7 +1381,7 @@
     if (h === "#/random") { location.replace(`#/icon/${encodeURIComponent(data[Math.floor(Math.random() * data.length)].id)}`); return; }
     if (!h.startsWith("#/")) {
       // in-page anchors: #about lives in the footer, #logos / #download on the home page
-      const id = decodeURIComponent(h.slice(1));
+      const id = safeDecode(h.slice(1)) || "";
       if (!view) home();
       const outside = document.getElementById(id);
       if (outside && !app.contains(outside)) { outside.scrollIntoView({ behavior: "smooth" }); return; }
@@ -1372,6 +1391,8 @@
       return;
     }
 
+    // an unknown #/... route shows the gallery and repairs the address
+    if (h !== "#/" && !h.startsWith("#/?")) history.replaceState(null, "", "#/");
     // home, optionally with filters: #/?q=..&cat=..&v=..&sort=..
     const params = new URLSearchParams(h.split("?")[1] || "");
     const saved = history.state;
@@ -1445,6 +1466,7 @@
         cats: cats.length
       };
       document.body.dataset.ready = "1";
+      const appEl = $("#app"); if (appEl) appEl.removeAttribute("aria-busy");
       applyI18n();
       syncMeta();
       document.querySelectorAll(".lang-btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
@@ -1455,7 +1477,10 @@
       }
     })
     .catch(() => {
-      app.innerHTML = `<div class="wrap nf" role="alert"><b>!</b><h1>${t("load.fail")}</h1><p>${t("load.failText")}</p><button class="btn" id="retry" type="button">${t("load.retry")}</button></div>`;
+      view = "error";
+      document.title = t("load.fail");
+      const appEl = $("#app"); if (appEl) appEl.removeAttribute("aria-busy");
+      app.innerHTML = `<div class="wrap nf" role="alert"><b>!</b><h1 data-i18n="load.fail">${t("load.fail")}</h1><p data-i18n="load.failText">${t("load.failText")}</p><button class="btn" id="retry" type="button" data-i18n="load.retry">${t("load.retry")}</button></div>`;
       $("#retry").addEventListener("click", () => location.reload());
     });
 })();
