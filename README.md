@@ -70,6 +70,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   (Regular, Solid or All) is remembered for a plain address too, and so is
   the last sort order. A pack or sort named in the address itself is saved
   as the last pick, so a shared link does not get lost on the next visit.
+  The number of icons shown with "show more" is remembered too, and
+  re-clicking the active category or pack no longer collapses the list.
   A failed
   file fetch no longer gets zipped or converted as if it were the icon, and
   pressing Escape in the search box a second time clears the query. Previous/next fall back to

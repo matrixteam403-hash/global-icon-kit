@@ -16,6 +16,7 @@
   const CONV_KEY = "gik.conv";
   const PACK_KEY = "gik.pack";
   const SORT_KEY = "gik.sort";
+  const SHOWN_KEY = "gik.shown";
   const TAB_KEY = "gik.tab";
 
   /* ---------- helpers ---------- */
@@ -728,7 +729,10 @@
 
   function setFilter(patch, { scroll = false } = {}) {
     const before = { v: state.v, sort: state.sort, cat: state.cat };
-    Object.assign(state, patch, { shown: PAGE });
+    // re-clicking the active category or pack must not collapse "show more"
+    const filterChanged = ["q", "cat", "v", "sort"].some(k => k in patch && patch[k] !== state[k]);
+    Object.assign(state, patch, { shown: filterChanged ? PAGE : state.shown });
+    try { localStorage.setItem(SHOWN_KEY, String(state.shown)); } catch { /* ignore */ }
     if ("v" in patch) { try { localStorage.setItem(PACK_KEY, state.v); } catch { /* ignore */ } }
     if ("sort" in patch) { try { localStorage.setItem(SORT_KEY, state.sort); } catch { /* ignore */ } }
     syncControls();
@@ -1229,7 +1233,7 @@
     if (tab) { setFilter({ v: tab.dataset.v }); return; }
     const tileBtn = t.closest("[data-tiles]");
     if (tileBtn && tileBtn.tagName === "BUTTON") { setTiles(tileBtn.dataset.tiles); return; }
-    if (t.closest("[data-more]")) { state.shown += PAGE; renderGrid(); return; }
+    if (t.closest("[data-more]")) { state.shown += PAGE; try { localStorage.setItem(SHOWN_KEY, String(state.shown)); } catch { /* ignore */ } renderGrid(); return; }
     const unset = t.closest("[data-unset]");
     if (unset) { setFilter({ [unset.dataset.unset]: DEFAULTS[unset.dataset.unset] }); return; }
     if (t.closest("[data-clear]")) { setFilter({ q: "", cat: "all" }); return; }
@@ -1379,7 +1383,9 @@
     else { try { const saved = localStorage.getItem(PACK_KEY); if (["regular", "solid", "all"].includes(saved)) state.v = saved; } catch { /* ignore */ } }
     if (params.has("sort")) { try { localStorage.setItem(SORT_KEY, state.sort); } catch { /* ignore */ } }
     else { try { const saved = localStorage.getItem(SORT_KEY); if (["default", "az", "za", "new"].includes(saved)) state.sort = saved; } catch { /* ignore */ } }
-    state.shown = saved && saved.shown ? Math.max(PAGE, saved.shown) : PAGE;
+    // back navigation restores the exact count; a fresh visit keeps the last "show more" count
+    if (saved && saved.shown) state.shown = Math.max(PAGE, saved.shown);
+    else { try { const s = +localStorage.getItem(SHOWN_KEY); state.shown = s >= PAGE && s % PAGE === 0 ? s : PAGE; } catch { state.shown = PAGE; } }
     if (view === "home") { syncControls(); renderGrid(); } else home();
 
     if (sameView) return;
