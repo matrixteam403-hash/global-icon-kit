@@ -13,6 +13,7 @@
   const DEFAULTS = { q: "", cat: "all", v: "regular", sort: "default" };
   const TILE_KEY = "gik.tiles";
   const STAGE_KEY = "gik.stage";
+  const CONV_KEY = "gik.conv";
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -803,7 +804,7 @@
             </div>
             <dl class="specs">
               <div><dt>${t("spec.pack")}</dt><dd>${icon(packIcon)}${v}</dd></div>
-              <div><dt>${t("spec.cat")}</dt><dd>${icon("tag")}<a href="#/?cat=${encodeURIComponent(x.category)}">${esc(cat)}</a></dd></div>
+              <div><dt>${t("spec.cat")}</dt><dd>${icon("tag")}<a href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${esc(cat)}</a></dd></div>
               <div><dt>${t("spec.fmt")}</dt><dd>${icon("file")}<span class="ltr">SVG · PNG</span></dd></div>
               <div><dt>${t("spec.dim")}</dt><dd>${icon("ruler")}<span class="ltr">512 × 512</span></dd></div>
               ${x.svgSize ? `<div><dt>${t("spec.svgSize")}</dt><dd>${icon("vector")}<span class="ltr">${fmtBytes(x.svgSize)}</span></dd></div>` : ""}
@@ -899,7 +900,11 @@
       </div>`;
     settleImages(app);
 
-    $("#convBtn").addEventListener("click", () => convert(x, $("#fmt").value, +$("#fmtSize").value));
+    // remember the last conversion format and size, like the preview background
+    let convFmt = "png", convSize = 1024;
+    try { const saved = JSON.parse(localStorage.getItem(CONV_KEY) || "null"); if (saved && ["png", "webp", "jpg"].includes(saved.fmt) && [256, 512, 1024, 2048, 4096].includes(saved.size)) { convFmt = saved.fmt; convSize = saved.size; } } catch { /* storage blocked: keep defaults */ }
+    $("#fmt").value = convFmt; $("#fmtSize").value = String(convSize);
+    $("#convBtn").addEventListener("click", () => { try { localStorage.setItem(CONV_KEY, JSON.stringify({ fmt: $("#fmt").value, size: +$("#fmtSize").value })); } catch { /* ignore */ } convert(x, $("#fmt").value, +$("#fmtSize").value); });
     $("#zipBtn").addEventListener("click", () => zipIcon(x, $("#zipBtn")));
     $("#copySvg").addEventListener("click", async e => {
       try { copyText(await (await fetch(x.svg)).text(), e.currentTarget, t("toast.svgCopied")); }

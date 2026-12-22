@@ -63,8 +63,10 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   position map, so its compares stay fast.
 - **Your preview choice sticks.** The icon-page preview background
   (dark, light, checker or red) is saved and reused on the next icon,
-  like the tile background. Closing an already-closed mobile drawer
-  no longer makes it flash for a moment on every navigation.
+  like the tile background. The last conversion format and size are
+  remembered too, and the category link in the spec table keeps the
+  Solid pack when you came from a Solid icon. Closing an already-closed
+  mobile drawer no longer makes it flash for a moment on every navigation.
 - **Fresh assets, every round.** The stylesheet and script carry a `?v=`
   version, and `sw.js` bumps its `CACHE` name, so updates reach visitors
   even when a browser or proxy holds the old files. Icon-page tab panels
