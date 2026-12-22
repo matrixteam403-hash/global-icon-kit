@@ -15,6 +15,7 @@
   const STAGE_KEY = "gik.stage";
   const CONV_KEY = "gik.conv";
   const PACK_KEY = "gik.pack";
+  const TAB_KEY = "gik.tab";
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -789,7 +790,7 @@
       <div class="wrap">
         <nav class="crumbs" aria-label="${t("bc.label")}">
           <a href="#/">${t("bc.home")}</a>${icon("chev")}
-          <a href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${esc(cat)}</a>${icon("chev")}
+          <a href="#/?cat=${encodeURIComponent(x.category)}&v=${x.variant}">${esc(cat)}</a>${icon("chev")}
           <span aria-current="page">${esc(x.name)}</span>
           <span class="nav">
             <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.prev.id)}" title="${t("bc.prev")}" aria-label="${t("bc.prev")}: ${esc(nb.prev.name)}">${icon(lang === "fa" ? "chev-r" : "chev")}</a>
@@ -809,7 +810,7 @@
             </div>
             <dl class="specs">
               <div><dt>${t("spec.pack")}</dt><dd>${icon(packIcon)}${v}</dd></div>
-              <div><dt>${t("spec.cat")}</dt><dd>${icon("tag")}<a href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${esc(cat)}</a></dd></div>
+              <div><dt>${t("spec.cat")}</dt><dd>${icon("tag")}<a href="#/?cat=${encodeURIComponent(x.category)}&v=${x.variant}">${esc(cat)}</a></dd></div>
               <div><dt>${t("spec.fmt")}</dt><dd>${icon("file")}<span class="ltr">SVG · PNG</span></dd></div>
               <div><dt>${t("spec.dim")}</dt><dd>${icon("ruler")}<span class="ltr">512 × 512</span></dd></div>
               ${x.svgSize ? `<div><dt>${t("spec.svgSize")}</dt><dd>${icon("vector")}<span class="ltr">${fmtBytes(x.svgSize)}</span></dd></div>` : ""}
@@ -897,13 +898,15 @@
 
               <div class="panel" id="panel-related" data-panel="related" role="tabpanel" aria-labelledby="tab-related" hidden>
                 ${shownRelated.length ? `<div class="grid">${shownRelated.map(y => card(y, false)).join("")}</div>` : `<div class="empty">${t("rel.none")}</div>`}
-                ${related.length > shownRelated.length ? `<div class="more"><a class="btn btn-ghost" href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${t("rel.all", nf(related.length + 1))}</a></div>` : ""}
+                ${related.length > shownRelated.length ? `<div class="more"><a class="btn btn-ghost" href="#/?cat=${encodeURIComponent(x.category)}&v=${x.variant}">${t("rel.all", nf(related.length + 1))}</a></div>` : ""}
               </div>
             </div>
           </div>
         </div>
       </div>`;
     settleImages(app);
+    // reopen the last icon-page tab the user picked (preview, code or related)
+    try { const savedTab = localStorage.getItem(TAB_KEY); if (["code", "related"].includes(savedTab)) $(`.tab[data-panel="${savedTab}"]`)?.click(); } catch { /* storage blocked: keep preview */ }
 
     // remember the last conversion format and size, like the preview background
     let convFmt = "png", convSize = 1024;
@@ -1232,6 +1235,7 @@
     // detail controls
     const ptab = t.closest(".tab[data-panel]");
     if (ptab) {
+      try { localStorage.setItem(TAB_KEY, ptab.dataset.panel); } catch { /* ignore */ }
       $$(".tab[data-panel]").forEach(b => { const on = b === ptab; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
       $$(".panel[data-panel]").forEach(p => { p.hidden = p.dataset.panel !== ptab.dataset.panel; });
       // replay the panel entrance animation on the panel that just opened

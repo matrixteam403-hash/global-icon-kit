@@ -64,8 +64,9 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Your preview choice sticks.** The icon-page preview background
   (dark, light, checker or red) is saved and reused on the next icon,
   like the tile background. The last conversion format and size are
-  remembered too, and the category link in the spec table keeps the
-  Solid pack when you came from a Solid icon. The last pack you picked
+  remembered too, and every category link on an icon page keeps that
+  icon's pack (Regular or Solid), so a saved pack never swaps it.
+  The last icon-page tab (preview, code or related) is remembered too. The last pack you picked
   (Regular, Solid or All) is remembered for a plain address too. A failed
   file fetch no longer gets zipped or converted as if it were the icon, and
   pressing Escape in the search box a second time clears the query. Previous/next fall back to
