@@ -914,7 +914,8 @@
     $("#copySvg").addEventListener("click", async e => {
       const btn = e.currentTarget;
       try {
-        copyText(await (await fetch(x.svg)).text(), null, t("toast.svgCopied"));
+        const r = await fetch(x.svg); if (!r.ok) throw new Error(r.status);
+        copyText(await r.text(), null, t("toast.svgCopied"));
         const orig = btn.innerHTML;
         btn.innerHTML = icon("check") + t("toast.copied");
         setTimeout(() => { btn.innerHTML = orig; }, 1500);
@@ -942,7 +943,8 @@
     const btn = $("#convBtn");
     if (btn) btn.disabled = true;
     try {
-      const text = await (await fetch(x.svg)).text();
+      const r = await fetch(x.svg); if (!r.ok) throw new Error(r.status);
+      const text = await r.text();
       const doc = new DOMParser().parseFromString(text, "image/svg+xml");
       const svg = doc.documentElement;
       let vb = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
@@ -1137,7 +1139,11 @@
   hq.addEventListener("keydown", e => {
     if (e.key === "ArrowDown") { e.preventDefault(); if (sugg.hidden) showSuggest(); else moveActive(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); moveActive(-1); }
-    else if (e.key === "Escape") { hideSuggest(); hq.blur(); }
+    else if (e.key === "Escape") {
+      // first Escape closes the suggestions (focus stays); a second one clears the search
+      if (!sugg.hidden) hideSuggest();
+      else if (hq.value) { hq.value = ""; hideSuggest(); if (view === "home") setFilter({ q: "" }); hq.blur(); }
+    }
   });
   $("#hsForm").addEventListener("submit", e => {
     e.preventDefault();

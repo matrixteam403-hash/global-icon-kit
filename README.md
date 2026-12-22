@@ -67,7 +67,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   remembered too, and the category link in the spec table keeps the
   Solid pack when you came from a Solid icon. The last pack you picked
   (Regular, Solid or All) is remembered for a plain address too. A failed
-  file fetch no longer gets zipped as if it were the icon. Previous/next fall back to
+  file fetch no longer gets zipped or converted as if it were the icon, and
+  pressing Escape in the search box a second time clears the query. Previous/next fall back to
   the whole pack when a category has only one icon in that pack, so the
   arrows never point at the icon itself. The "Copy SVG code" button shows
   a check mark until the copy lands. Closing an already-closed
