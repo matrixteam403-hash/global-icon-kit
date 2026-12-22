@@ -15,6 +15,7 @@
   const STAGE_KEY = "gik.stage";
   const CONV_KEY = "gik.conv";
   const PACK_KEY = "gik.pack";
+  const SORT_KEY = "gik.sort";
   const TAB_KEY = "gik.tab";
 
   /* ---------- helpers ---------- */
@@ -729,6 +730,7 @@
     const before = { v: state.v, sort: state.sort, cat: state.cat };
     Object.assign(state, patch, { shown: PAGE });
     if ("v" in patch) { try { localStorage.setItem(PACK_KEY, state.v); } catch { /* ignore */ } }
+    if ("sort" in patch) { try { localStorage.setItem(SORT_KEY, state.sort); } catch { /* ignore */ } }
     syncControls();
     renderGrid();
     syncUrl();
@@ -1372,8 +1374,11 @@
     const invalid = applyParams(params);
     // a hand-edited or broken link: clean the address so it matches what is shown
     if (invalid.badCat || invalid.badV || invalid.badSort) history.replaceState(null, "", buildHash());
-    // a plain address with no pack keeps the last pack the user picked
-    if (!params.has("v")) { try { const saved = localStorage.getItem(PACK_KEY); if (["regular", "solid", "all"].includes(saved)) state.v = saved; } catch { /* ignore */ } }
+    // an address that names a pack or sort remembers it; a plain address keeps the last pick
+    if (params.has("v")) { try { localStorage.setItem(PACK_KEY, state.v); } catch { /* ignore */ } }
+    else { try { const saved = localStorage.getItem(PACK_KEY); if (["regular", "solid", "all"].includes(saved)) state.v = saved; } catch { /* ignore */ } }
+    if (params.has("sort")) { try { localStorage.setItem(SORT_KEY, state.sort); } catch { /* ignore */ } }
+    else { try { const saved = localStorage.getItem(SORT_KEY); if (["default", "az", "za", "new"].includes(saved)) state.sort = saved; } catch { /* ignore */ } }
     state.shown = saved && saved.shown ? Math.max(PAGE, saved.shown) : PAGE;
     if (view === "home") { syncControls(); renderGrid(); } else home();
 

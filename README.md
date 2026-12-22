@@ -67,7 +67,10 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   remembered too, and every category link on an icon page keeps that
   icon's pack (Regular or Solid), so a saved pack never swaps it.
   The last icon-page tab (preview, code or related) is remembered too. The last pack you picked
-  (Regular, Solid or All) is remembered for a plain address too. A failed
+  (Regular, Solid or All) is remembered for a plain address too, and so is
+  the last sort order. A pack or sort named in the address itself is saved
+  as the last pick, so a shared link does not get lost on the next visit.
+  A failed
   file fetch no longer gets zipped or converted as if it were the icon, and
   pressing Escape in the search box a second time clears the query. Previous/next fall back to
   the whole pack when a category has only one icon in that pack, so the
