@@ -14,6 +14,7 @@
   const TILE_KEY = "gik.tiles";
   const STAGE_KEY = "gik.stage";
   const CONV_KEY = "gik.conv";
+  const PACK_KEY = "gik.pack";
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -726,6 +727,7 @@
   function setFilter(patch, { scroll = false } = {}) {
     const before = { v: state.v, sort: state.sort, cat: state.cat };
     Object.assign(state, patch, { shown: PAGE });
+    if ("v" in patch) { try { localStorage.setItem(PACK_KEY, state.v); } catch { /* ignore */ } }
     syncControls();
     renderGrid();
     syncUrl();
@@ -1016,7 +1018,9 @@
   async function zipIcon(x, btn) {
     if (btn) btn.disabled = true;
     try {
-      const [svg, png] = await Promise.all([fetch(x.svg).then(r => r.blob()), fetch(x.png).then(r => r.blob())]);
+      // a failed fetch (404) must not be zipped as if it were the icon
+      const okBlob = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+      const [svg, png] = await Promise.all([okBlob(x.svg), okBlob(x.png)]);
       const files = [[`${x.slug}-${x.variant}.svg`, new Uint8Array(await svg.arrayBuffer())], [`${x.slug}-${x.variant}.png`, new Uint8Array(await png.arrayBuffer())]];
       const a = document.createElement("a");
       a.href = URL.createObjectURL(makeZip(files)); a.download = `${x.slug}-${x.variant}.zip`;
@@ -1358,6 +1362,8 @@
     const invalid = applyParams(params);
     // a hand-edited or broken link: clean the address so it matches what is shown
     if (invalid.badCat || invalid.badV || invalid.badSort) history.replaceState(null, "", buildHash());
+    // a plain address with no pack keeps the last pack the user picked
+    if (!params.has("v")) { try { const saved = localStorage.getItem(PACK_KEY); if (["regular", "solid", "all"].includes(saved)) state.v = saved; } catch { /* ignore */ } }
     state.shown = saved && saved.shown ? Math.max(PAGE, saved.shown) : PAGE;
     if (view === "home") { syncControls(); renderGrid(); } else home();
 
