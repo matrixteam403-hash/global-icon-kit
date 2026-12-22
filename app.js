@@ -244,7 +244,7 @@
 
   /* i18n:detail */
   Object.assign(DICT.fa, {
-    "bc.label": "مسیر صفحه", "bc.home": "خانه", "bc.prev": "آیکون قبلی (←)", "bc.next": "آیکون بعدی (→)",
+    "bc.label": "مسیر صفحه", "bc.home": "خانه", "bc.prev": "آیکون قبلی (→)", "bc.next": "آیکون بعدی (←)",
     "side.aria": "دانلودها و مشخصات", "ribbon": "رایگان", "side.svg": "دانلود SVG", "side.png": "دانلود PNG", "side.pngAria": "دانلود PNG ۵۱۲ پیکسل",
     "spec.pack": "پک", "spec.cat": "دسته‌بندی", "spec.fmt": "فرمت‌ها", "spec.dim": "ابعاد PNG", "spec.svgSize": "حجم SVG", "spec.pngSize": "حجم PNG",
     "spec.other": v => `نسخهٔ ${v}`, "spec.otherAria": v => `دیدن نسخهٔ ${v}`,
@@ -633,10 +633,12 @@
     edge();
   }
 
-  /* hero numbers count up once; skipped when motion is reduced */
+  /* hero numbers count up once per session; skipped when motion is reduced */
+  let counted = false;
   function countUp() {
     const els = $$("[data-count]");
-    if (!els.length || reduceMotion() || !("requestAnimationFrame" in window)) return;
+    if (!els.length || counted || reduceMotion() || !("requestAnimationFrame" in window)) return;
+    counted = true;
     els.forEach(el => {
       const target = +el.dataset.count;
       const start = performance.now();
@@ -782,8 +784,8 @@
           <a href="#/?cat=${encodeURIComponent(x.category)}${x.variant === "solid" ? "&v=solid" : ""}">${esc(cat)}</a>${icon("chev")}
           <span aria-current="page">${esc(x.name)}</span>
           <span class="nav">
-            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.prev.id)}" title="${t("bc.prev")}" aria-label="${t("bc.prev")}: ${esc(nb.prev.name)}">${icon("chev")}</a>
-            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.next.id)}" title="${t("bc.next")}" aria-label="${t("bc.next")}: ${esc(nb.next.name)}">${icon("chev-r")}</a>
+            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.prev.id)}" title="${t("bc.prev")}" aria-label="${t("bc.prev")}: ${esc(nb.prev.name)}">${icon(lang === "fa" ? "chev-r" : "chev")}</a>
+            <a class="icon-btn" href="#/icon/${encodeURIComponent(nb.next.id)}" title="${t("bc.next")}" aria-label="${t("bc.next")}: ${esc(nb.next.name)}">${icon(lang === "fa" ? "chev" : "chev-r")}</a>
           </span>
         </nav>
 
@@ -1055,13 +1057,15 @@
     return esc(text.slice(0, i)) + `<mark>${esc(text.slice(i, i + n.length))}</mark>` + esc(text.slice(i + n.length));
   }
   function suggestions(q) {
-    const pool = data.filter(x => x.variant === "regular");
+    // suggestions follow the pack the user has selected, not always Regular
+    const pool = state.v === "all" ? data : data.filter(x => x.variant === state.v);
     return search(pool, q).sort(sorter("default", true)).slice(0, 7).map(h => h[0]);
   }
   function showSuggest() {
     const q = hq.value.trim();
     if (!q || !data.length) { hideSuggest(); return; }
-    const total = search(data, q).length;
+    const pool = state.v === "all" ? data : data.filter(x => x.variant === state.v);
+    const total = search(pool, q).length;
     sgItems = suggestions(q);
     sgActive = -1;
     sugg.innerHTML = sgItems.length
@@ -1284,8 +1288,9 @@
       return;
     }
     if (view === "detail" && !e.altKey && !e.ctrlKey && !e.metaKey) {
-      if (e.key === "ArrowRight") goNeighbor(1);
-      if (e.key === "ArrowLeft") goNeighbor(-1);
+      // in RTL the next icon sits to the left, so the arrows flip
+      const step = (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0) * (document.documentElement.dir === "rtl" ? -1 : 1);
+      if (step) goNeighbor(step);
     }
   });
   function goNeighbor(dir) {

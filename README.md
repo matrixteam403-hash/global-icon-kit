@@ -22,7 +22,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   live (debounced); Enter jumps to it.
 - **Search suggestions.** As you type, the header shows up to 7 matching
   icons with the matched part of the name highlighted, plus a "show all"
-  row. With no match it shows a "Did you mean" word and example queries as
+  row. Suggestions follow the pack you selected (Regular, Solid or All).
+  With no match it shows a "Did you mean" word and example queries as
   chips that fill the box.
 - **Filters with shareable URLs.** Category, pack and sort live in the address
   (`#/?q=…&cat=…&v=…&sort=…`). Broken filter links are cleaned up. "Back"
@@ -54,6 +55,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   offline use and removes old caches on activate.
 - **Bilingual without losing your place.** The FA/EN switch keeps the scroll
   position on the home page and on an icon page, so you stay where you were.
+  On an icon page, previous/next arrows and the ← → keys follow the
+  reading direction: in Persian (RTL) right means previous, left means next.
 - **Sticky header and sidebar.** The header stays on top while you scroll. On a
   tall icon page the download column stays in view too. The page clips
   sideways overflow without breaking either one, and the Newest sort keeps a
@@ -61,7 +64,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Fresh assets, every round.** The stylesheet and script carry a `?v=`
   version, and `sw.js` bumps its `CACHE` name, so updates reach visitors
   even when a browser or proxy holds the old files. Icon-page tab panels
-  replay their entrance animation on every switch.
+  replay their entrance animation on every switch, and the hero numbers
+  count up only once per session.
 
 ## Structure
 
