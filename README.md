@@ -18,7 +18,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   (FA or EN) and about 190 Persian synonyms, so «فلش» finds arrows and
   «وای فای» finds wifi. Arabic ي/ك, diacritics, ZWNJ and Persian digits are
   normalized, and English typos still match by consonant skeleton or one
-  wrong letter (ranked below exact matches).
+  wrong letter (ranked below exact matches). Typing filters the gallery
+  live (debounced); Enter jumps to it.
 - **Search suggestions.** As you type, the header shows up to 7 matching
   icons with the matched part of the name highlighted, plus a "show all"
   row. With no match it shows a "Did you mean" word and example queries as
@@ -28,13 +29,15 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   returns to the same gallery position.
 - **Two packs.** Regular (1,383) and Solid (288) plus an "All" view.
 - **Gallery.** 46 categories with counters, sort A–Z, Z–A and Newest, quick SVG/PNG
-  download on every card, "show more" in pages of 60.
+  download on every card, "show more" in pages of 60 (hidden when everything
+  is already shown).
 - **Icon page.** Cover, downloads, spec table (file sizes, other-pack twin),
   breadcrumbs that keep the pack you came from,
   in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, a one-click ZIP of
   the icon's SVG and PNG, preview on four backgrounds and at 16–128 px,
   HTML/Symbol/React/Vue/Markdown/CSS snippets with copy buttons,
-  related icons, previous/next with ← → keys.
+  related icons (the tab count shows the full related total, not just the
+  12 previewed), previous/next with ← → keys.
 - **Tile backgrounds.** Auto, dark (icons inverted to white) or light.
 - **Accessibility.** Keyboard support (`/` search, ← → icons, arrow keys in the
   tab list, `Esc` closes menus and the drawer, `Tab` stays inside the open
@@ -55,6 +58,10 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   tall icon page the download column stays in view too. The page clips
   sideways overflow without breaking either one, and the Newest sort keeps a
   position map, so its compares stay fast.
+- **Fresh assets, every round.** The stylesheet and script carry a `?v=`
+  version, and `sw.js` bumps its `CACHE` name, so updates reach visitors
+  even when a browser or proxy holds the old files. Icon-page tab panels
+  replay their entrance animation on every switch.
 
 ## Structure
 

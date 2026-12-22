@@ -353,6 +353,7 @@ body[data-tiles="light"] .tile img{filter:none}
 .sg-near:hover,.sg-near:focus-visible{border-color:var(--accent-hi);color:var(--accent-hi)}
 @media (prefers-reduced-motion:reduce){#grid.fade>.card,#resbar b.bump{animation:none}}
 .more{display:flex;flex-direction:column;align-items:center;gap:10px;margin:34px 0 0}
+.more[hidden]{display:none}
 .more small{color:var(--muted);font-size:12.5px}
 .progress{width:180px;height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden}
 .progress i{display:block;height:100%;background:var(--accent);border-radius:inherit}

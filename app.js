@@ -853,7 +853,7 @@
               <div class="tabs" role="tablist" aria-label="${t("tab.group")}" data-scroller>
                 <button class="tab on" type="button" role="tab" id="tab-preview" aria-selected="true" aria-controls="panel-preview" tabindex="0" data-panel="preview">${icon("eye")}${t("tab.preview")}</button>
                 <button class="tab" type="button" role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1" data-panel="code">${icon("code")}${t("tab.code")}</button>
-                <button class="tab" type="button" role="tab" id="tab-related" aria-selected="false" aria-controls="panel-related" tabindex="-1" data-panel="related">${icon("grid")}${t("tab.related")} <span class="n">${nf(shownRelated.length)}</span></button>
+                <button class="tab" type="button" role="tab" id="tab-related" aria-selected="false" aria-controls="panel-related" tabindex="-1" data-panel="related">${icon("grid")}${t("tab.related")} <span class="n">${nf(related.length)}</span></button>
               </div>
 
               <div class="panel" id="panel-preview" data-panel="preview" role="tabpanel" aria-labelledby="tab-preview">
@@ -1103,7 +1103,13 @@
     hideSuggest(); hq.blur();
     location.hash = `#/icon/${encodeURIComponent(x.id)}`;
   }
-  hq.addEventListener("input", () => { clearTimeout(sgT); sgT = setTimeout(showSuggest, 70); });
+  let hqFilterT;
+  hq.addEventListener("input", () => {
+    clearTimeout(sgT); sgT = setTimeout(showSuggest, 70);
+    // filter the gallery live as the user types (debounced); Enter still jumps to it
+    clearTimeout(hqFilterT);
+    hqFilterT = setTimeout(() => { if (view === "home" && hq.value.trim() !== state.q) setFilter({ q: hq.value.trim() }); }, 180);
+  });
   hq.addEventListener("focus", () => { if (hq.value.trim()) showSuggest(); });
   hq.addEventListener("keydown", e => {
     if (e.key === "ArrowDown") { e.preventDefault(); if (sugg.hidden) showSuggest(); else moveActive(1); }
@@ -1196,6 +1202,9 @@
     if (ptab) {
       $$(".tab[data-panel]").forEach(b => { const on = b === ptab; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
       $$(".panel[data-panel]").forEach(p => { p.hidden = p.dataset.panel !== ptab.dataset.panel; });
+      // replay the panel entrance animation on the panel that just opened
+      const shownPanel = $(`.panel[data-panel="${ptab.dataset.panel}"]`);
+      if (shownPanel) { shownPanel.style.animation = "none"; void shownPanel.offsetWidth; shownPanel.style.animation = ""; }
       settleImages(app);
       return;
     }
