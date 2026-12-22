@@ -65,7 +65,10 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   (dark, light, checker or red) is saved and reused on the next icon,
   like the tile background. The last conversion format and size are
   remembered too, and the category link in the spec table keeps the
-  Solid pack when you came from a Solid icon. Closing an already-closed
+  Solid pack when you came from a Solid icon. Previous/next fall back to
+  the whole pack when a category has only one icon in that pack, so the
+  arrows never point at the icon itself. The "Copy SVG code" button shows
+  a check mark until the copy lands. Closing an already-closed
   mobile drawer no longer makes it flash for a moment on every navigation.
 - **Fresh assets, every round.** The stylesheet and script carry a `?v=`
   version, and `sw.js` bumps its `CACHE` name, so updates reach visitors

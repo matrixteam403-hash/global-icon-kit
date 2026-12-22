@@ -746,8 +746,11 @@
 
   /* ---------- detail ---------- */
   function neighbors(x) {
-    const list = data.filter(y => y.category === x.category && y.variant === x.variant)
-      .sort((a, b) => a.name.localeCompare(b.name, "en"));
+    // a category with a single icon in this pack (7 Solid icons) would point
+    // prev and next at the icon itself, so fall back to the whole pack
+    let list = data.filter(y => y.category === x.category && y.variant === x.variant);
+    if (list.length < 2) list = data.filter(y => y.variant === x.variant);
+    list.sort((a, b) => a.name.localeCompare(b.name, "en"));
     const i = list.findIndex(y => y.id === x.id);
     return { prev: list[(i - 1 + list.length) % list.length], next: list[(i + 1) % list.length] };
   }
@@ -907,8 +910,13 @@
     $("#convBtn").addEventListener("click", () => { try { localStorage.setItem(CONV_KEY, JSON.stringify({ fmt: $("#fmt").value, size: +$("#fmtSize").value })); } catch { /* ignore */ } convert(x, $("#fmt").value, +$("#fmtSize").value); });
     $("#zipBtn").addEventListener("click", () => zipIcon(x, $("#zipBtn")));
     $("#copySvg").addEventListener("click", async e => {
-      try { copyText(await (await fetch(x.svg)).text(), e.currentTarget, t("toast.svgCopied")); }
-      catch { toast(t("toast.copyFail")); }
+      const btn = e.currentTarget;
+      try {
+        copyText(await (await fetch(x.svg)).text(), null, t("toast.svgCopied"));
+        const orig = btn.innerHTML;
+        btn.innerHTML = icon("check") + t("toast.copied");
+        setTimeout(() => { btn.innerHTML = orig; }, 1500);
+      } catch { toast(t("toast.copyFail")); }
     });
   }
 
