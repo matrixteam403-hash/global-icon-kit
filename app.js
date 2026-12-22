@@ -12,6 +12,7 @@
   ];
   const DEFAULTS = { q: "", cat: "all", v: "regular", sort: "default" };
   const TILE_KEY = "gik.tiles";
+  const STAGE_KEY = "gik.stage";
 
   /* ---------- helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -763,7 +764,8 @@
     const shownRelated = related.slice(0, 12);
     const svgUrl = absUrl(x.svg);
     const pngUrl = absUrl(x.png);
-    const stageBg = "dark";
+    let stageBg = "dark";
+    try { const saved = localStorage.getItem(STAGE_KEY); if (["dark", "light", "checker", "red"].includes(saved)) stageBg = saved; } catch { /* storage blocked: keep dark */ }
     const cat = lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn;
     const codes = [
       ["link", t("code.svgLink"), svgUrl],
@@ -1141,6 +1143,9 @@
   const drawerOpen = () => $("#burger").getAttribute("aria-expanded") === "true";
   let drawerT;
   function setDrawer(open) {
+    // no-op when already in that state: route() calls this on every
+    // navigation, and re-closing a closed drawer flashed it for 160ms
+    if (open === drawerOpen()) return;
     const dr = $("#drawer"), burger = $("#burger");
     clearTimeout(drawerT);
     if (!open && dr.contains(document.activeElement)) burger.focus();
@@ -1214,6 +1219,7 @@
     }
     const st = t.closest("[data-stage]");
     if (st) {
+      try { localStorage.setItem(STAGE_KEY, st.dataset.stage); } catch { /* ignore */ }
       $("#stage").className = `stage ${st.dataset.stage}`;
       $("#stage").focus({ preventScroll: true });
       $$("[data-stage]").forEach(b => { const on = b === st; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });

@@ -61,6 +61,10 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   tall icon page the download column stays in view too. The page clips
   sideways overflow without breaking either one, and the Newest sort keeps a
   position map, so its compares stay fast.
+- **Your preview choice sticks.** The icon-page preview background
+  (dark, light, checker or red) is saved and reused on the next icon,
+  like the tile background. Closing an already-closed mobile drawer
+  no longer makes it flash for a moment on every navigation.
 - **Fresh assets, every round.** The stylesheet and script carry a `?v=`
   version, and `sw.js` bumps its `CACHE` name, so updates reach visitors
   even when a browser or proxy holds the old files. Icon-page tab panels
