@@ -47,7 +47,12 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Helpful empty state.** When the selected category has no results but the
   same search has matches in other categories, the empty state says how many
   matches exist elsewhere and offers a single button to search all categories
-  (`Search all categories (N)`).
+  (`Search all categories (N)`). When a typo has no match in the current pack
+  and category, the empty state offers the nearest real word
+  (`Did you mean “trash”?`) and one click searches it.
+- **In-page links.** Section links (`#guide`, `#logos`, `#download`) and menu
+  or drawer links scroll with the real header height as offset, also on small
+  screens where the header is taller than the CSS scroll padding.
 - **Icon page.** Cover, downloads, spec table (file sizes, other-pack twin),
   breadcrumbs that keep the pack you came from,
   in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, a one-click ZIP of

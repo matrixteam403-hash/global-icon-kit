@@ -196,7 +196,7 @@
     "tiles.auto.s": "خودکار", "tiles.dark.s": "تیره", "tiles.light.s": "روشن",
     "sort.label": "مرتب‌سازی", "sort.default": "مرتب‌سازی: پیش‌فرض", "sort.az": "نام: الف تا ی (A–Z)", "sort.za": "نام: ی تا الف (Z–A)", "sort.new": "جدیدترین",
     "empty.title": "موردی پیدا نشد", "empty.pack": (pack, cat) => `در پک ${pack} آیکونی در دستهٔ ${cat} نیست.`, "empty.text": "عبارت جستجو را عوض کن یا فیلترها را پاک کن.", "empty.clear": "پاک کردن فیلترها",
-    "empty.cat": (n, cat) => `در دستهٔ «${cat}» نتیجه‌ای نیست، اما ${n} آیکون در دسته‌های دیگر هست.`, "empty.catBtn": k => `جستجو در همهٔ دسته‌ها (${k})`,
+    "empty.cat": (n, cat) => `در دستهٔ «${cat}» نتیجه‌ای نیست، اما ${n} آیکون در دسته‌های دیگر هست.`, "empty.catBtn": k => `جستجو در همهٔ دسته‌ها (${k})`, "empty.near": w => `منظورت «${w}» بود؟`,
     "more.show": "نمایش بیشتر", "more.count": (a, b) => `${a} از ${b} آیکون`, "more.btn": k => `نمایش ${k} آیکون بیشتر`,
     "band.title": "کل مجموعه را یک‌جا بگیر",
     "band.text": "این ZIP شامل SVG، PNG (۵۱۲ پیکسل، پس‌زمینهٔ شفاف)، فهرست CSV و لایسنس است.",
@@ -236,7 +236,7 @@
     "tiles.auto.s": "Auto", "tiles.dark.s": "Dark", "tiles.light.s": "Light",
     "sort.label": "Sort", "sort.default": "Sort: default", "sort.az": "Name: A to Z", "sort.za": "Name: Z to A", "sort.new": "Newest",
     "empty.title": "No matches found", "empty.pack": (pack, cat) => `No ${pack} icon in the ${cat} category.`, "empty.text": "Try a different search term or clear the filters.", "empty.clear": "Clear filters",
-    "empty.cat": (n, cat) => `No result in the “${cat}” category, but ${n} icons are in other categories.`, "empty.catBtn": k => `Search all categories (${k})`,
+    "empty.cat": (n, cat) => `No result in the “${cat}” category, but ${n} icons are in other categories.`, "empty.catBtn": k => `Search all categories (${k})`, "empty.near": w => `Did you mean “${w}”?`,
     "more.show": "Show more", "more.count": (a, b) => `${a} of ${b} icons`, "more.btn": k => `Show ${k} more icons`,
     "band.title": "Get the whole collection at once",
     "band.text": "The ZIP includes SVG, PNG (512px, transparent background), a CSV index and the license.",
@@ -439,9 +439,9 @@
     return typo ? 10 : 20;
   }
   /* the best similar word for a query with no results: a name word one or two letters away */
-  function closestWord(q) {
+  function closestWord(q, pool = data) {
     const words = new Set();
-    for (const x of data) {
+    for (const x of pool) {
       if (x._n.length >= 4) words.add(x._n);
       for (const w of x._n.split(/[^a-z0-9\u0600-\u06FF]+/)) if (w.length >= 4) words.add(w);
     }
@@ -616,7 +616,7 @@
             <span class="empty-ic" aria-hidden="true">${icon("search")}</span>
             <b>${t("empty.title")}</b>
             <p id="emptyTxt">${t("empty.text")}</p>
-            <div><button class="btn btn-ghost hidden" type="button" id="emptyCatBtn" data-unset="cat" hidden></button><button class="btn btn-ghost" type="button" data-clear>${t("empty.clear")}</button></div>
+            <div><button class="btn btn-ghost hidden" type="button" id="emptyCatBtn" data-unset="cat" hidden></button><button class="btn btn-ghost hidden" type="button" id="emptyNearBtn" data-near hidden></button><button class="btn btn-ghost" type="button" data-clear>${t("empty.clear")}</button></div>
           </div>
           <div class="more" id="more" hidden>
             <button class="btn btn-ghost" type="button" data-more>${t("more.show")}</button>
@@ -733,6 +733,17 @@
     emptyCatBtn.hidden = !otherCat;
     emptyCatBtn.classList.toggle("hidden", !otherCat);
     if (otherCat) emptyCatBtn.textContent = t("empty.catBtn", nf(searchTotal));
+    // a typo with no match anywhere in the current scope: offer the nearest real word
+    let nearWord = "";
+    if (!list.length && !otherCat && state.q.trim()) {
+      const packPool = state.v === "all" ? data : data.filter(x => x.variant === state.v);
+      const nearPool = catObj ? packPool.filter(x => x.category === state.cat) : packPool;
+      nearWord = closestWord(norm(state.q), nearPool);
+    }
+    const emptyNearBtn = $("#emptyNearBtn");
+    emptyNearBtn.hidden = !nearWord;
+    emptyNearBtn.classList.toggle("hidden", !nearWord);
+    if (nearWord) { emptyNearBtn.dataset.near = nearWord; emptyNearBtn.textContent = t("empty.near", nearWord); }
     const more = $("#more");
     more.hidden = list.length <= state.shown;
     if (!more.hidden) {
@@ -1275,6 +1286,8 @@
     const tileBtn = t.closest("[data-tiles]");
     if (tileBtn && tileBtn.tagName === "BUTTON") { setTiles(tileBtn.dataset.tiles); return; }
     if (t.closest("[data-more]")) { state.shown += PAGE; try { localStorage.setItem(SHOWN_KEY, String(state.shown)); } catch { /* ignore */ } renderGrid(); return; }
+    const nearBtn = t.closest("[data-near]");
+    if (nearBtn) { setFilter({ q: nearBtn.dataset.near }); const hq = $("#hq"); if (hq) hq.value = nearBtn.dataset.near; return; }
     const unset = t.closest("[data-unset]");
     if (unset) { setFilter({ [unset.dataset.unset]: DEFAULTS[unset.dataset.unset] }); return; }
     if (t.closest("[data-clear]")) { setFilter({ q: "", cat: "all" }); return; }
@@ -1409,11 +1422,11 @@
       // in-page anchors: #about lives in the footer, #logos / #download on the home page
       const id = safeDecode(h.slice(1)) || "";
       if (!view) home();
+      // use the real header height: the CSS scroll padding is too small on small screens
       const outside = document.getElementById(id);
-      if (outside && !app.contains(outside)) { outside.scrollIntoView({ behavior: "smooth" }); return; }
+      if (outside && !app.contains(outside)) { scrollToSection(id); return; }
       if (view !== "home") home();
-      const el = document.getElementById(id);
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 30);
+      if (document.getElementById(id)) setTimeout(() => scrollToSection(id), 30);
       return;
     }
 
