@@ -37,7 +37,13 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Two packs.** Regular (1,383) and Solid (288) plus an "All" view.
 - **Gallery.** 46 categories with counters, sort A–Z, Z–A and Newest, quick SVG/PNG
   download on every card, "show more" in pages of 60 (hidden when everything
-  is already shown).
+  is already shown). Category counters always count the current search and
+  active pack, not the category you selected, so switching categories shows
+  the real number for each one.
+- **Helpful empty state.** When the selected category has no results but the
+  same search has matches in other categories, the empty state says how many
+  matches exist elsewhere and offers a single button to search all categories
+  (`Search all categories (N)`).
 - **Icon page.** Cover, downloads, spec table (file sizes, other-pack twin),
   breadcrumbs that keep the pack you came from,
   in-browser conversion to PNG/WebP/JPG from 256 to 4096 px, a one-click ZIP of

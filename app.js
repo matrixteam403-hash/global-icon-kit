@@ -196,6 +196,7 @@
     "tiles.auto.s": "خودکار", "tiles.dark.s": "تیره", "tiles.light.s": "روشن",
     "sort.label": "مرتب‌سازی", "sort.default": "مرتب‌سازی: پیش‌فرض", "sort.az": "نام: الف تا ی (A–Z)", "sort.za": "نام: ی تا الف (Z–A)", "sort.new": "جدیدترین",
     "empty.title": "موردی پیدا نشد", "empty.pack": (pack, cat) => `در پک ${pack} آیکونی در دستهٔ ${cat} نیست.`, "empty.text": "عبارت جستجو را عوض کن یا فیلترها را پاک کن.", "empty.clear": "پاک کردن فیلترها",
+    "empty.cat": (n, cat) => `در دستهٔ «${cat}» نتیجه‌ای نیست، اما ${n} آیکون در دسته‌های دیگر هست.`, "empty.catBtn": k => `جستجو در همهٔ دسته‌ها (${k})`,
     "more.show": "نمایش بیشتر", "more.count": (a, b) => `${a} از ${b} آیکون`, "more.btn": k => `نمایش ${k} آیکون بیشتر`,
     "band.title": "کل مجموعه را یک‌جا بگیر",
     "band.text": "این ZIP شامل SVG، PNG (۵۱۲ پیکسل، پس‌زمینهٔ شفاف)، فهرست CSV و لایسنس است.",
@@ -235,6 +236,7 @@
     "tiles.auto.s": "Auto", "tiles.dark.s": "Dark", "tiles.light.s": "Light",
     "sort.label": "Sort", "sort.default": "Sort: default", "sort.az": "Name: A to Z", "sort.za": "Name: Z to A", "sort.new": "Newest",
     "empty.title": "No matches found", "empty.pack": (pack, cat) => `No ${pack} icon in the ${cat} category.`, "empty.text": "Try a different search term or clear the filters.", "empty.clear": "Clear filters",
+    "empty.cat": (n, cat) => `No result in the “${cat}” category, but ${n} icons are in other categories.`, "empty.catBtn": k => `Search all categories (${k})`,
     "more.show": "Show more", "more.count": (a, b) => `${a} of ${b} icons`, "more.btn": k => `Show ${k} more icons`,
     "band.title": "Get the whole collection at once",
     "band.text": "The ZIP includes SVG, PNG (512px, transparent background), a CSV index and the license.",
@@ -613,8 +615,8 @@
           <div class="empty hidden" id="empty" role="status">
             <span class="empty-ic" aria-hidden="true">${icon("search")}</span>
             <b>${t("empty.title")}</b>
-            <p>${t("empty.text")}</p>
-            <div><button class="btn btn-ghost" type="button" data-clear>${t("empty.clear")}</button></div>
+            <p id="emptyTxt">${t("empty.text")}</p>
+            <div><button class="btn btn-ghost hidden" type="button" id="emptyCatBtn" data-unset="cat" hidden></button><button class="btn btn-ghost" type="button" data-clear>${t("empty.clear")}</button></div>
           </div>
           <div class="more" id="more" hidden>
             <button class="btn btn-ghost" type="button" data-more>${t("more.show")}</button>
@@ -707,9 +709,8 @@
     $$("#cats .cat").forEach(b => {
       const k = b.dataset.cat;
       if (k === "all") return;
-      // a category outside the active pack or search shows 0, but never a number above the total
-      const shown = Math.min(perCat.get(k) || 0, counts.all);
-      b.querySelector("em").textContent = nf(shown);
+      // count per category for the active pack and search, not for the selected category
+      b.querySelector("em").textContent = nf(perCat.get(k) || 0);
     });
     $('#cats .cat[data-cat="all"] em').textContent = nf(searchTotal);
 
@@ -725,6 +726,13 @@
     $("#empty").classList.toggle("hidden", list.length > 0);
     // always reset the title: the pack message must not stay after the filters change
     $("#empty").querySelector("b").textContent = packEmpty ? t("empty.pack", variantLabel({ variant: state.v }), catName) : t("empty.title");
+    // empty inside one category, but the same search has results in other categories
+    const otherCat = !!catObj && !list.length && searchTotal > 0;
+    const emptyCatBtn = $("#emptyCatBtn");
+    $("#emptyTxt").textContent = otherCat ? t("empty.cat", nf(searchTotal), catName) : t("empty.text");
+    emptyCatBtn.hidden = !otherCat;
+    emptyCatBtn.classList.toggle("hidden", !otherCat);
+    if (otherCat) emptyCatBtn.textContent = t("empty.catBtn", nf(searchTotal));
     const more = $("#more");
     more.hidden = list.length <= state.shown;
     if (!more.hidden) {
@@ -1320,8 +1328,10 @@
 
   /* keyboard: "/" focuses search, arrows move between icons on an icon page */
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !e.target.matches("input,textarea,select")) { closeMenus(true); setDrawer(false); }
-    if (e.target.matches("input,textarea,select")) return;
+    const target = e.target instanceof Element ? e.target : null;
+    const inField = !!target && target.matches("input,textarea,select");
+    if (e.key === "Escape" && !inField) { closeMenus(true); setDrawer(false); }
+    if (inField) return;
     // keep Tab inside the open drawer
     if (e.key === "Tab" && drawerOpen()) {
       const links = $$('a[href],button:not([disabled])', $("#drawer"));
@@ -1333,7 +1343,7 @@
     }
     if (e.key === "/" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); hq.focus(); hq.select(); }
     // arrow keys inside the detail tablist move between tabs, not between icons
-    const tabEl = e.target.closest('[role="tab"]');
+    const tabEl = target && target.closest('[role="tab"]');
     if (tabEl && ["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
       const tabs = $$('[role="tab"]');
       const rtl = document.documentElement.dir === "rtl";
