@@ -646,6 +646,7 @@
     const edge = () => row.classList.toggle("at-end", Math.abs(row.scrollLeft) + row.clientWidth >= row.scrollWidth - 4);
     row.addEventListener("scroll", edge, { passive: true });
     edge();
+    revealActiveCat(false);
   }
 
   /* hero numbers count up once per session; skipped when motion is reduced */
@@ -779,6 +780,22 @@
     window.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
   }
   function scrollToGallery(smooth = true) { scrollToSection("logos", smooth); }
+  // on small screens only the first six category chips show: open the row and show the active one
+  function revealActiveCat(scroll) {
+    const chip = $("#cats .cat.on"), row = $("#cats");
+    if (!chip || !row) return;
+    if (!chip.offsetParent) {
+      row.classList.add("open");
+      const tg = $("[data-cats-toggle]");
+      if (tg) { tg.setAttribute("aria-expanded", "true"); tg.textContent = dict("cats.less"); }
+    }
+    if (!scroll) return;
+    const hdH = $("#top")?.offsetHeight || 0;
+    const r = chip.getBoundingClientRect();
+    if (r.top < hdH + 8 || r.bottom > innerHeight - 8) {
+      window.scrollTo({ top: Math.max(0, r.top + window.scrollY - hdH - 8), behavior: "smooth" });
+    }
+  }
 
   /* ---------- detail ---------- */
   function neighbors(x) {
@@ -1187,7 +1204,7 @@
   hq.addEventListener("focus", () => { if (hq.value.trim()) showSuggest(); });
   hq.addEventListener("keydown", e => {
     if (e.key === "ArrowDown") { e.preventDefault(); if (sugg.hidden) showSuggest(); else moveActive(1); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); moveActive(-1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (sugg.hidden) showSuggest(); else moveActive(-1); }
     else if (e.key === "Escape") {
       // first Escape closes the suggestions (focus stays); a second one clears the search
       if (!sugg.hidden) hideSuggest();
@@ -1456,6 +1473,8 @@
     } else {
       window.scrollTo({ top: 0 });
     }
+    // show the active category chip, but never override a restored back-navigation position
+    if (!(saved && typeof saved.y === "number") && params.has("cat") && state.cat !== "all") revealActiveCat(true);
   }
   // On first load, do not move focus into the page: the skip link must come first in Tab order.
   let firstRoute = true;

@@ -32,7 +32,8 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   in other categories, the only row is "Search all categories: N results"
   and Enter goes there, so the count and the result never disagree.
   With no match it shows a "Did you mean" word and example queries as
-  chips that fill the box.
+  chips that fill the box. After the list closes, ArrowDown or ArrowUp opens
+  it again; the active row is only set while the list is open.
 - **Filters with shareable URLs.** Category, pack and sort live in the address
   (`#/?q=…&cat=…&v=…&sort=…`). Broken filter links are cleaned up, an
   unknown `#/…` route goes back to the gallery and repairs the address, and
@@ -41,7 +42,9 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
 - **Two packs.** Regular (1,383) and Solid (288) plus an "All" view.
 - **Gallery.** 46 categories with counters, sort A–Z, Z–A and Newest, quick SVG/PNG
   download on every card, "show more" in pages of 60 (hidden when everything
-  is already shown). Category counters always count the current search and
+  is already shown). On screens up to 720 px the category row shows the first
+  six chips; when a category link opens one of the hidden categories, the row
+  opens and scrolls the active chip into view. Category counters always count the current search and
   active pack, not the category you selected, so switching categories shows
   the real number for each one.
 - **Helpful empty state.** When the selected category has no results but the
