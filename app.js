@@ -204,7 +204,7 @@
     "chip.search": "جستجو", "chip.rmSearch": "حذف جستجو", "chip.rmCat": "حذف فیلتر دسته‌بندی",
     "res.icons": "آیکون", "res.clear": "پاک کردن همه",
     "dl.svg": "دانلود SVG", "dl.png": "دانلود PNG", "dl.group": "دانلود آیکون",
-    "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.empty": "چیزی پیدا نشد. این‌ها را امتحان کن:", "sg.near": "منظورت این بود؟",
+    "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.allCat": (total, q, cat) => `نمایش همهٔ ${total} نتیجه برای «${q}» در ${cat}`, "sg.allCats": (total, q) => `جستجو در همهٔ دسته‌ها: ${total} نتیجه برای «${q}»`, "sg.empty": "چیزی پیدا نشد. این‌ها را امتحان کن:", "sg.near": "منظورت این بود؟",
     "ft.desc": "مجموعهٔ رایگان و متن‌باز آیکون‌ها در دو پک کامل — Regular و Solid — به شکل SVG مقیاس‌پذیر و خروجی PNG شفاف؛ برای طراحان، برنامه‌نویسان و سازندگان.",
     "ft.cats": "دسته‌بندی‌های محبوب", "ft.links": "پیوندهای سریع",
     "ft.zip": "دانلود همهٔ آیکون‌ها (ZIP)", "ft.github": "سورس در گیت‌هاب", "ft.lic": "لایسنس MIT", "ft.src": "منبع آیکون‌ها: Iconoir",
@@ -244,7 +244,7 @@
     "chip.search": "Search", "chip.rmSearch": "Remove search", "chip.rmCat": "Remove category filter",
     "res.icons": "icons", "res.clear": "Clear all",
     "dl.svg": "Download SVG", "dl.png": "Download PNG", "dl.group": "Download icon",
-    "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.empty": "Nothing found. Try one of these:", "sg.near": "Did you mean",
+    "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.allCat": (total, q, cat) => `Show all ${total} results for “${q}” in ${cat}`, "sg.allCats": (total, q) => `Search all categories: ${total} results for “${q}”`, "sg.empty": "Nothing found. Try one of these:", "sg.near": "Did you mean",
     "ft.desc": "A free, open-source collection of icons in two complete packs — Regular and Solid — as scalable SVG with transparent PNG exports; for designers, developers and makers.",
     "ft.cats": "Popular categories", "ft.links": "Quick links",
     "ft.zip": "Download all icons (ZIP)", "ft.github": "Source on GitHub", "ft.lic": "MIT License", "ft.src": "Icon source: Iconoir",
@@ -761,12 +761,13 @@
     if (changed && b) { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
     if (scroll) scrollToGallery();
   }
-  function scrollToGallery(smooth = true) {
-    const el = $("#logos");
+  function scrollToSection(id, smooth = true) {
+    const el = document.getElementById(id);
     if (!el) return;
-    const y = el.getBoundingClientRect().top + window.scrollY - $("#top").offsetHeight - 8;
-    window.scrollTo({ top: y, behavior: smooth ? "smooth" : "auto" });
+    const y = el.getBoundingClientRect().top + window.scrollY - ($("#top")?.offsetHeight || 0) - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
   }
+  function scrollToGallery(smooth = true) { scrollToSection("logos", smooth); }
 
   /* ---------- detail ---------- */
   function neighbors(x) {
@@ -1103,30 +1104,41 @@
     if (i < 0) return esc(text);
     return esc(text.slice(0, i)) + `<mark>${esc(text.slice(i, i + n.length))}</mark>` + esc(text.slice(i + n.length));
   }
-  function suggestions(q) {
-    // suggestions follow the pack the user has selected, not always Regular
-    const pool = state.v === "all" ? data : data.filter(x => x.variant === state.v);
+  function suggestions(q, pool) {
+    // suggestions follow the pack and, on the gallery, the active category
     return search(pool, q).sort(sorter("default", true)).slice(0, 7).map(h => h[0]);
   }
   function showSuggest() {
     const q = hq.value.trim();
     if (!q || !data.length) { hideSuggest(); return; }
-    const pool = state.v === "all" ? data : data.filter(x => x.variant === state.v);
-    const total = search(pool, q).length;
-    sgItems = suggestions(q);
-    sgActive = -1;
+    const packPool = state.v === "all" ? data : data.filter(x => x.variant === state.v);
+    const catObj = view === "home" && state.cat !== "all" ? cats.find(c => c.key === state.cat) : null;
+    const scopePool = catObj ? packPool.filter(x => x.category === state.cat) : packPool;
+    const total = search(scopePool, q).length;
+    const allTotal = catObj ? search(packPool, q).length : total;
+    sgItems = suggestions(q, scopePool);
+    let more = "";
+    let onlyAllCats = false;
+    if (total) {
+      more = `<div class="sg-all" role="option" aria-selected="false" id="sg-all" data-i="all">${icon("search")}${catObj ? t("sg.allCat", nf(total), esc(q), esc(lang === "fa" ? (catObj.fa || catObj.en) : catObj.en)) : t("sg.all", nf(total), esc(q))}</div>`;
+    } else if (catObj && allTotal) {
+      // nothing in the active category, but the pack has matches elsewhere
+      onlyAllCats = true;
+      more = `<div class="sg-all on" role="option" aria-selected="true" id="sg-all" data-allcats>${icon("search")}${t("sg.allCats", nf(allTotal), esc(q))}</div>`;
+    }
+    sgActive = onlyAllCats ? 0 : -1;
     sugg.innerHTML = sgItems.length
       ? sgItems.map((x, i) => `
           <div class="sg-item" role="option" aria-selected="false" id="sg-${i}" data-i="${i}">
             <span class="sg-thumb">${imgTag(x, "", false)}</span>
             <span><div class="sg-name">${hl(x.name, q)}</div><div class="sg-cat">${esc(lang === "fa" ? (x.categoryFa || x.categoryEn) : x.categoryEn)}</div></span>
-          </div>`).join("") +
-        `<div class="sg-all" role="option" aria-selected="false" id="sg-all" data-i="all">${icon("search")}${t("sg.all", nf(total), esc(q))}</div>`
-      : `<div class="sg-empty">${t("sg.empty")}</div>
+          </div>`).join("") + more
+      : more || `<div class="sg-empty">${t("sg.empty")}</div>
          ${(() => { const c = closestWord(norm(q)); return c ? `<button type="button" class="sg-near" data-sq="${esc(c)}">${t("sg.near")} “${esc(c)}”</button>` : ""; })()}
          <div class="sg-chips">${SUGGEST_CHIPS.map(s => `<button type="button" class="sg-chip" data-sq="${esc(s)}">${esc(s)}</button>`).join("")}</div>`;
     sugg.hidden = false;
     hq.setAttribute("aria-expanded", "true");
+    if (onlyAllCats) hq.setAttribute("aria-activedescendant", "sg-all"); else hq.removeAttribute("aria-activedescendant");
   }
   function hideSuggest() {
     sugg.hidden = true; sgActive = -1;
@@ -1141,11 +1153,11 @@
     hq.setAttribute("aria-activedescendant", opts[sgActive].id);
     opts[sgActive].scrollIntoView({ block: "nearest" });
   }
-  function submitSearch(q) {
+  function submitSearch(q, cat) {
     hideSuggest(); hq.blur();
     q = q.trim();
-    if (view === "home") setFilter({ q }, { scroll: true });
-    else location.hash = buildHash({ ...state, q, cat: "all" });
+    if (view === "home") setFilter({ q, ...(cat ? { cat } : {}) }, { scroll: true });
+    else location.hash = buildHash({ ...state, q, cat: cat || "all" });
   }
   function pickSuggestion(i) {
     if (i === "all" || i == null) return submitSearch(hq.value);
@@ -1174,13 +1186,17 @@
   $("#hsForm").addEventListener("submit", e => {
     e.preventDefault();
     const active = $$(".sg-item,.sg-all", sugg)[sgActive];
-    if (!sugg.hidden && active) pickSuggestion(active.dataset.i);
+    if (!sugg.hidden && active) {
+      if (active.hasAttribute("data-allcats")) submitSearch(hq.value, "all");
+      else pickSuggestion(active.dataset.i);
+    }
     else submitSearch(hq.value);
   });
   sugg.addEventListener("mousedown", e => e.preventDefault()); // keep focus in the input
   sugg.addEventListener("click", e => {
     const chip = e.target.closest("[data-sq]");
     if (chip) { hq.value = chip.dataset.sq; showSuggest(); hq.focus(); return; }
+    if (e.target.closest("[data-allcats]")) { submitSearch(hq.value, "all"); return; }
     const o = e.target.closest("[data-i]");
     if (o) pickSuggestion(o.dataset.i);
   });
@@ -1247,7 +1263,7 @@
 
     if (t.closest("[data-random]")) { e.preventDefault(); goRandom(); return; }
     const go = t.closest("[data-go]");
-    if (go) { e.preventDefault(); scrollToGallery(); return; }
+    if (go) { e.preventDefault(); scrollToSection(go.dataset.go); return; }
 
     // gallery controls
     const catsToggle = t.closest("[data-cats-toggle]");

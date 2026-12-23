@@ -26,7 +26,11 @@ Icons come from [Iconoir](https://github.com/iconoir-icons/iconoir) (MIT).
   with `aria-selected`, so screen readers follow the arrow keys.
 - **Search suggestions.** As you type, the header shows up to 7 matching
   icons with the matched part of the name highlighted, plus a "show all"
-  row. Suggestions follow the pack you selected (Regular, Solid or All).
+  row. Suggestions follow the pack you selected (Regular, Solid or All) and,
+  on the gallery, the active category: the "show all" count is the number
+  you get after Enter. If the category has no match but the pack has matches
+  in other categories, the only row is "Search all categories: N results"
+  and Enter goes there, so the count and the result never disagree.
   With no match it shows a "Did you mean" word and example queries as
   chips that fill the box.
 - **Filters with shareable URLs.** Category, pack and sort live in the address

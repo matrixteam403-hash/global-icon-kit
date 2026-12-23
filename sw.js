@@ -1,4 +1,4 @@
-const CACHE = "global-icon-kit-v16";
+const CACHE = "global-icon-kit-v17";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./data/icons.json", "./manifest.webmanifest", "./icon.svg", "./fonts/Vazirmatn-Variable.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
