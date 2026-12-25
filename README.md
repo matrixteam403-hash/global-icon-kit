@@ -147,6 +147,9 @@ python3 -m http.server 3000        # then open http://localhost:3000
 node --check app.js
 node --check sw.js
 
+# run focused regression tests
+node --test tests/*.test.js
+
 # list the icon files and their sizes (read only)
 find icons -name '*.svg' | wc -l
 
