@@ -1009,13 +1009,17 @@
       const W = ratio >= 1 ? size : Math.round(size * ratio);
       const H = ratio >= 1 ? Math.round(size / ratio) : size;
       svg.setAttribute("width", W); svg.setAttribute("height", H);
-      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
-      const img = await loadImage(url);
-      const cv = document.createElement("canvas"); cv.width = size; cv.height = size;
-      const ctx = cv.getContext("2d");
-      if (fmt === "jpg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size); }
-      ctx.drawImage(img, (size - W) / 2, (size - H) / 2, W, H);
-      URL.revokeObjectURL(url);
+      const svgUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+      let cv;
+      try {
+        const img = await loadImage(svgUrl);
+        cv = document.createElement("canvas"); cv.width = size; cv.height = size;
+        const ctx = cv.getContext("2d");
+        if (fmt === "jpg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size); }
+        ctx.drawImage(img, (size - W) / 2, (size - H) / 2, W, H);
+      } finally {
+        URL.revokeObjectURL(svgUrl);
+      }
       const mime = fmt === "jpg" ? "image/jpeg" : fmt === "webp" ? "image/webp" : "image/png";
       const blob = await new Promise(r => cv.toBlob(r, mime, 0.95));
       if (!blob) throw new Error("toBlob");
