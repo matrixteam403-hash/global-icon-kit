@@ -206,7 +206,7 @@
     "dl.svg": "دانلود SVG", "dl.png": "دانلود PNG", "dl.group": "دانلود آیکون",
     "sg.all": (total, q) => `نمایش همهٔ ${total} نتیجه برای «${q}»`, "sg.allCat": (total, q, cat) => `نمایش همهٔ ${total} نتیجه برای «${q}» در ${cat}`, "sg.allCats": (total, q) => `جستجو در همهٔ دسته‌ها: ${total} نتیجه برای «${q}»`, "sg.empty": "چیزی پیدا نشد. این‌ها را امتحان کن:", "sg.near": "منظورت این بود؟",
     "ft.desc": "مجموعهٔ رایگان و متن‌باز آیکون‌ها در دو پک کامل — Regular و Solid — به شکل SVG مقیاس‌پذیر و خروجی PNG شفاف؛ برای طراحان، برنامه‌نویسان و سازندگان.",
-    "ft.cats": "دسته‌بندی‌های محبوب", "ft.links": "پیوندهای سریع",
+    "ft.cats": "دسته‌بندی‌های محبوب", "ft.links": "پیوندهای سریع", "ft.more": "مجموعه‌های متن‌باز دیگر",
     "ft.zip": "دانلود همهٔ آیکون‌ها (ZIP)", "ft.github": "سورس در گیت‌هاب", "ft.lic": "لایسنس MIT", "ft.src": "منبع آیکون‌ها: Iconoir",
     "ft.copy": "آیکون‌ها از پروژهٔ متن‌باز Iconoir (MIT) هستند و با ذکر منبع می‌توانید آزادانه استفاده کنید.",
     "meta.line": (files, icons, year) => `${files} فایل · ${icons} آیکون · ${year}`
@@ -246,7 +246,7 @@
     "dl.svg": "Download SVG", "dl.png": "Download PNG", "dl.group": "Download icon",
     "sg.all": (total, q) => `Show all ${total} results for “${q}”`, "sg.allCat": (total, q, cat) => `Show all ${total} results for “${q}” in ${cat}`, "sg.allCats": (total, q) => `Search all categories: ${total} results for “${q}”`, "sg.empty": "Nothing found. Try one of these:", "sg.near": "Did you mean",
     "ft.desc": "A free, open-source collection of icons in two complete packs — Regular and Solid — as scalable SVG with transparent PNG exports; for designers, developers and makers.",
-    "ft.cats": "Popular categories", "ft.links": "Quick links",
+    "ft.cats": "Popular categories", "ft.links": "Quick links", "ft.more": "More open-source icon sets",
     "ft.zip": "Download all icons (ZIP)", "ft.github": "Source on GitHub", "ft.lic": "MIT License", "ft.src": "Icon source: Iconoir",
     "ft.copy": "Icons are from the open-source Iconoir project (MIT) and are offered for reuse with attribution appreciated.",
     "meta.line": (files, icons, year) => `${files} files · ${icons} icons · ${year}`

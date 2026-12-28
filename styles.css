@@ -454,7 +454,7 @@ body[data-tiles="light"] .tile img{filter:none}
 
 /* ---------- footer ---------- */
 .ft{margin-top:90px;background:#0c0d0f;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
-.ft-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;padding-top:52px;padding-bottom:40px}
+.ft-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;padding-top:52px;padding-bottom:40px}
 .ft-brand p{margin:16px 0 14px;max-width:440px;line-height:1.9}
 .ft-badges{display:flex;gap:6px;flex-wrap:wrap}
 .ft-badges span{font-size:11px;font-weight:700;padding:3px 10px;border-radius:6px;border:1px solid var(--line-2);color:var(--text-2)}
