@@ -611,7 +611,7 @@ body[data-tiles="light"] .tile img{filter:none}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
-/* ============================================================
+/* =====================================================
    Design pass 2026-12-29: fewer frames, edge-to-edge mobile.
    Surfaces separate by tone; outlines that only boxed a block
    are gone. Hover/focus keep the accent ring on cards.
@@ -630,3 +630,14 @@ body[data-tiles="light"] .tile img{filter:none}
 }
 /* the top tile used to tuck under the sticky header */
 @media (min-width:721px){.promo:not(.promo-sm) .art:nth-child(7){top:5%}}
+=======
+/* حالت کنتراست بالای سیستم‌عامل: کاشی‌ها و دکمه‌ها مرز و فوکوس واضح داشته باشند */
+@media (forced-colors:active){
+  :focus-visible{outline:2px solid Highlight;outline-offset:2px}
+  button,.card,.tile,input,select{border:1px solid ButtonText}
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
