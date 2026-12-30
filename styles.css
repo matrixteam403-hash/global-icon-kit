@@ -616,3 +616,8 @@ body[data-tiles="light"] .tile img{filter:none}
   :focus-visible{outline:2px solid Highlight;outline-offset:2px}
   button,.card,.tile,input,select{border:1px solid ButtonText}
 }
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
