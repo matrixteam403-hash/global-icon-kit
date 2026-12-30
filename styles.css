@@ -454,7 +454,7 @@ body[data-tiles="light"] .tile img{filter:none}
 
 /* ---------- footer ---------- */
 .ft{margin-top:90px;background:#0c0d0f;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
-.ft-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px;padding-top:52px;padding-bottom:40px}
+.ft-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;padding-top:52px;padding-bottom:40px}
 .ft-brand p{margin:16px 0 14px;max-width:440px;line-height:1.9}
 .ft-badges{display:flex;gap:6px;flex-wrap:wrap}
 .ft-badges span{font-size:11px;font-weight:700;padding:3px 10px;border-radius:6px;border:1px solid var(--line-2);color:var(--text-2)}
@@ -610,3 +610,23 @@ body[data-tiles="light"] .tile img{filter:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ============================================================
+   Design pass 2026-12-29: fewer frames, edge-to-edge mobile.
+   Surfaces separate by tone; outlines that only boxed a block
+   are gone. Hover/focus keep the accent ring on cards.
+   ============================================================ */
+.promo-bg{box-shadow:none}
+.stat{border-color:transparent;background:rgba(0,0,0,.24)}
+.alert{border:0}
+.guide-card{border-color:transparent}
+.guide-card:hover{border-color:var(--accent-line)}
+.card{border-color:transparent}
+.card:hover,.card:focus-within{border-color:var(--accent-line)}
+.hd{border-bottom-color:rgba(255,255,255,.05)}
+@media (max-width:720px){
+  .promo,.band{margin-inline:-16px;border-radius:0}
+  .promo-bg,.band{box-shadow:none}
+}
+/* the top tile used to tuck under the sticky header */
+@media (min-width:721px){.promo:not(.promo-sm) .art:nth-child(7){top:5%}}

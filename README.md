@@ -183,6 +183,18 @@ python3 tools/build_icons.py --source /path/to/iconoir
 - **A download link 404s.** Check that `icons/` and `download/` were pushed
   with the repository (not ignored by `.gitignore`).
 
+## More open-source icon sets
+
+The footer also links to other well-maintained, free icon sets (official
+sites; license in brackets). Their icons are **not** bundled here.
+
+- [Lucide](https://lucide.dev/) (ISC)
+- [Tabler Icons](https://tabler.io/icons) (MIT)
+- [Heroicons](https://heroicons.com/) (MIT)
+- [Phosphor Icons](https://phosphoricons.com/) (MIT)
+- [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT)
+- [Material Symbols](https://fonts.google.com/icons) (Apache 2.0)
+
 ## License
 
 Site code: MIT. Icons: Iconoir project, MIT License —
