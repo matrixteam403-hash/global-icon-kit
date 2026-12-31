@@ -1255,8 +1255,8 @@
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", t(open ? "menu.close" : "menu.open"));
     burger.innerHTML = icon(open ? "close" : "menu");
-    // #drawer has the `toggle` attribute, so the browser (and the "close"
-    // button) show and hide it. Here we only play the short exit animation:
+    // #drawer starts `hidden`; CSS shows it only while [open] is set.
+    // Here we only play the short exit animation:
     // [open] stays for 160ms, then goes. Reduced motion skips the wait.
     const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
     dr.classList.toggle("closing", !open && !instant);
