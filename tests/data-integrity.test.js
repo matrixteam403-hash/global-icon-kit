@@ -63,3 +63,18 @@ test("every svg is a well-formed root <svg> element", () => {
     assert.ok(s.endsWith("</svg>"), `${i.id}: svg not closed`);
   }
 });
+
+test("no SVG contains scripts, event handlers or foreignObject", () => {
+  for (const i of icons) {
+    const svg = fs.readFileSync(path.join(root, i.svg), "utf8");
+    assert.ok(!/<script[\s>]/i.test(svg), `${i.svg}: contains <script>`);
+    assert.ok(!/\son[a-z]+\s*=/i.test(svg), `${i.svg}: contains an event handler`);
+    assert.ok(!/<foreignObject[\s>]/i.test(svg), `${i.svg}: contains foreignObject`);
+  }
+});
+
+test("index.html has a description meta tag and a non-empty title", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(html, /<meta[^>]+name="description"[^>]+content="[^"]{20,}"/);
+  assert.match(html, /<title>[^<]{3,}<\/title>/);
+});
