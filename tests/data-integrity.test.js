@@ -39,3 +39,27 @@ test("manifest is valid RTL Persian PWA manifest", () => {
   assert.equal(m.lang, "fa");
   assert.ok(m.name && m.start_url && m.icons.length > 0);
 });
+
+test("recorded svgSize/pngSize match the files on disk", () => {
+  for (const i of icons) {
+    assert.equal(fs.statSync(path.join(root, i.svg)).size, i.svgSize, `${i.id}: svgSize`);
+    assert.equal(fs.statSync(path.join(root, i.png)).size, i.pngSize, `${i.id}: pngSize`);
+  }
+});
+
+test("README icon and pack counts match icons.json", () => {
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  const fmt = (n) => n.toLocaleString("en-US");
+  const regular = icons.filter((i) => i.variant === "regular").length;
+  const solid = icons.filter((i) => i.variant === "solid").length;
+  assert.ok(readme.includes(`**${fmt(icons.length)} icons**`), "README total icon count is stale");
+  assert.ok(readme.includes(`Regular (${fmt(regular)}) and Solid (${fmt(solid)})`), "README pack counts are stale");
+});
+
+test("every svg is a well-formed root <svg> element", () => {
+  for (const i of icons) {
+    const s = fs.readFileSync(path.join(root, i.svg), "utf8").trim();
+    assert.match(s, /^(<\?xml[^>]*>\s*)?<svg[\s>]/, `${i.id}: svg root`);
+    assert.ok(s.endsWith("</svg>"), `${i.id}: svg not closed`);
+  }
+});
