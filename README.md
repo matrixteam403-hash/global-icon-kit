@@ -1,5 +1,7 @@
 # Global Icon Kit
 
+[![Live site](https://img.shields.io/badge/Live-site-0f766e?style=flat-square&logo=githubpages&logoColor=white)](https://matrixteam.cv/global-icon-kit/) [![Telegram](https://img.shields.io/badge/Telegram-matrixteam403-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/matrixteam403) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+
 A free, open-source icon gallery with **1,671 icons** in two complete packs,
 **Regular** and **Solid**. Every icon is a scalable **SVG** with a transparent
 **PNG** export. The site is bilingual (**Persian / English**), works offline and
